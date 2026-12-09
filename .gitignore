@@ -1,0 +1,54 @@
+# ── Build output ──────────────────────────────────────────────────────────────
+/build/
+/dist/
+
+# ── Secrets ───────────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pepk
+keystore.properties
+signing.properties
+credentials.json
+*.secret
+*.secrets
+secrets/
+
+# ── Local state ───────────────────────────────────────────────────────────────
+local.properties
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# ── Python / Node ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+node_modules/
+*.tsbuildinfo
+
+# ── Editors / OS ──────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
