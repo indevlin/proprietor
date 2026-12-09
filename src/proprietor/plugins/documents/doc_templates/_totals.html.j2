@@ -1,0 +1,66 @@
+{# The totals ladder, shared by every document. #}
+<table class="totals-table">
+  <tr>
+    <td class="label">Subtotal</td>
+    <td class="value">{{ totals.subtotal.format(cur) }}</td>
+  </tr>
+  {% if totals.shipping %}
+  <tr>
+    <td class="label">Shipping</td>
+    <td class="value">{{ totals.shipping.format(cur) }}</td>
+  </tr>
+  {% endif %}
+  {% if totals.discount %}
+  <tr>
+    <td class="label">
+      Discount{% if order.discount_code %}
+        <span class="qualifier">({{ order.discount_code }}{% if order.discount_percent and not order.discount_amount %}, {{ order.discount_percent }}%{% endif %})</span>
+      {%- elif order.discount_percent and not order.discount_amount %}
+        <span class="qualifier">({{ order.discount_percent }}%)</span>
+      {%- endif %}
+    </td>
+    <td class="value">-{{ totals.discount.format(cur) }}</td>
+  </tr>
+  {% endif %}
+  {% if totals.tax %}
+  <tr>
+    <td class="label">
+      Tax <span class="qualifier">({{ "%.3f"|format(order.tax_rate * 100) }}%{% if order.tax_jurisdiction %}, {{ order.tax_jurisdiction }}{% endif %})</span>
+    </td>
+    <td class="value">{{ totals.tax.format(cur) }}</td>
+  </tr>
+  {% endif %}
+  <tr class="{{ 'totals-final-row' if not sections.balance else 'totals-rule' }}">
+    <td class="label">{{ "Estimated Total" if document == 'quote' else "Total" }}</td>
+    <td class="value">{{ totals.grand_total.format(cur) }}</td>
+  </tr>
+
+  {% if sections.payments and order.payments %}
+    {% for payment in order.payments %}
+    <tr>
+      <td class="label">
+        {{ payment.method or "Payment" }}
+        {%- if payment.date %} <span class="qualifier">{{ payment.date.strftime('%b %d') }}</span>{% endif %}
+      </td>
+      <td class="value">-{{ payment.amount | money(cur) }}</td>
+    </tr>
+    {% endfor %}
+  {% elif totals.paid and sections.balance %}
+  <tr>
+    <td class="label">Paid</td>
+    <td class="value">-{{ totals.paid.format(cur) }}</td>
+  </tr>
+  {% endif %}
+
+  {% if sections.balance %}
+  <tr class="totals-final-row">
+    <td class="label">Balance Due</td>
+    <td class="value">{{ totals.balance.format(cur) }}</td>
+  </tr>
+  {% elif document == 'receipt' %}
+  <tr class="totals-final-row">
+    <td class="label">Paid in Full</td>
+    <td class="value">{{ totals.paid.format(cur) }}</td>
+  </tr>
+  {% endif %}
+</table>

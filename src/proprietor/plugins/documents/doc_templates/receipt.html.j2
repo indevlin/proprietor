@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ title }} &mdash; {{ order.title }}</title>
+  <style>{{ css|safe }}</style>
+</head>
+<body>
+  {% include "_header.html.j2" %}
+  {% include "_lines.html.j2" %}
+  {% include "_totals.html.j2" %}
+
+  <div class="notice">
+    Paid in full &mdash; thank you.
+    {% if order.payments %}
+      {% set last = order.payments[-1] %}
+      {% if last.method %}Paid by {{ last.method }}{% if last.date %} on {{ last.date.strftime('%B %d, %Y') }}{% endif %}.{% endif %}
+    {% endif %}
+  </div>
+
+  <div class="doc-footer">
+    {{ business.legal_name or business.name }}
+    {% if business.website %} &middot; {{ business.website }}{% endif %}
+  </div>
+</body>
+</html>

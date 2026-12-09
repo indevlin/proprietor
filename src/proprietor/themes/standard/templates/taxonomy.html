@@ -1,0 +1,19 @@
+{#- One term's page. Software shows as cards under the filter row (when the
+    software plugin is on); everything else as dated rows. -#}
+{% extends "base.html" %}
+{% block main %}
+<div class="container">
+  <div class="article-meta"><span class="title">{{ page.term }}</span></div>
+  <hr/>
+  {% if page.content %}<div class="article">{{ page.content|safe }}</div>{% endif %}
+  {% set software = page.pages|selectattr("section", "equalto", "software")|list %}
+  {% if software %}
+  {% include "software/term_cards.html" ignore missing %}
+  {% endif %}
+  {% set others = page.pages|rejectattr("section", "equalto", "software")|list %}
+  {% if others %}
+  {% if software %}<h2 class="catalog-group">Also tagged</h2>{% endif %}
+  {% for p in others|by_date %}{% include "partials/post_row.html" %}{% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

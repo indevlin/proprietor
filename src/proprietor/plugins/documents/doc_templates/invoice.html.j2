@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ title }} &mdash; {{ order.title }}</title>
+  <style>{{ css|safe }}</style>
+</head>
+<body>
+  {% include "_header.html.j2" %}
+  {% include "_lines.html.j2" %}
+  {% include "_totals.html.j2" %}
+
+  {% if sections.pay_links and business.payment_url %}
+  <div class="payment-section">
+    <div class="section-heading">Pay Online</div>
+    <a class="pay-btn" href="{{ business.payment_url }}">
+      Pay {{ totals.balance.format(cur) }}
+    </a>
+    {% if business.payment_note %}<div class="terms">{{ business.payment_note }}</div>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if business.terms %}<div class="terms">{{ business.terms }}</div>{% endif %}
+
+  <div class="doc-footer">
+    Thank you for your business!
+    {% if business.website %} &middot; {{ business.website }}{% endif %}
+  </div>
+</body>
+</html>

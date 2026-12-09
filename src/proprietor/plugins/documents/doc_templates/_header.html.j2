@@ -1,0 +1,70 @@
+{# Business identity on the left; document title and meta on the right.
+   The meta block is width-matched to the title so its rows align under
+   the title's first letter. #}
+<div class="doc-header">
+  <div class="doc-header-left">
+    {% if logo_uri %}
+      <img class="doc-logo" src="{{ logo_uri }}" alt="{{ business.name }}">
+    {% endif %}
+    <div class="business-name">{{ business.name }}</div>
+    {% if business.address %}
+      <div style="font-size:8.5pt; line-height:1.5; margin-top:3pt; white-space:pre-line;">{{ business.address }}</div>
+    {% endif %}
+    {% if business.email %}<div style="font-size:8.5pt;">{{ business.email }}</div>{% endif %}
+    {% if business.phone %}<div style="font-size:8.5pt;">{{ business.phone }}</div>{% endif %}
+    {% if business.website %}<div style="font-size:8.5pt;">{{ business.website }}</div>{% endif %}
+  </div>
+  <div class="doc-header-right">
+    <div class="doc-title-block">
+      <div class="doc-title">{{ title }}</div>
+      <table class="doc-meta">
+        <tr>
+          <td class="meta-label">Order</td>
+          <td class="meta-value">{{ order.id }}</td>
+        </tr>
+        {% if order.opened %}
+        <tr>
+          <td class="meta-label">Date</td>
+          <td class="meta-value">{{ order.opened.strftime('%b %d, %Y') }}</td>
+        </tr>
+        {% endif %}
+        {% if order.due and document == 'quote' %}
+        <tr>
+          <td class="meta-label">Valid to</td>
+          <td class="meta-value">{{ order.due.strftime('%b %d, %Y') }}</td>
+        </tr>
+        {% elif order.closed %}
+        <tr>
+          <td class="meta-label">Completed</td>
+          <td class="meta-value">{{ order.closed.strftime('%b %d, %Y') }}</td>
+        </tr>
+        {% endif %}
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="info-grid">
+  <div class="info-cell">
+    <div class="info-label">{{ "Customer" if document == 'worksheet' else "Bill To" }}</div>
+    <div class="info-value">
+      <strong>{{ order.customer.name or "—" }}</strong>
+      {%- if document == 'worksheet' and order.customer.id %}
+        <span style="font-size:8pt; color:#888;">({{ order.customer.id }})</span>
+      {%- endif %}<br>
+      {% if order.customer.address %}{{ order.customer.address | replace('\n', '<br>') | safe }}<br>{% endif %}
+      {% if order.customer.email %}{{ order.customer.email }}<br>{% endif %}
+      {% if order.customer.phone %}{{ order.customer.phone }}{% endif %}
+    </div>
+  </div>
+  {% if document == 'worksheet' %}
+  <div class="info-cell">
+    <div class="info-label">Order</div>
+    <div class="info-value">
+      Status: {{ status_label }}<br>
+      {% if order.source.product %}From product: {{ order.source.product }}<br>{% endif %}
+      {% if order.source.snapshot %}Snapshot: {{ order.source.snapshot }}{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>

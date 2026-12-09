@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ title }} &mdash; {{ order.title }}</title>
+  <style>{{ css|safe }}</style>
+</head>
+<body>
+  {% include "_header.html.j2" %}
+  {% include "_lines.html.j2" %}
+  {% include "_totals.html.j2" %}
+
+  <div class="notice">
+    <strong>This is an estimate, not an invoice.</strong> No payment is due.
+    Material prices and shop availability can move, so this quote is valid
+    {% if order.due %}until {{ order.due.strftime('%B %d, %Y') }}{% else %}for 30 days{% endif %}.
+    {% if business.terms %}<br>{{ business.terms }}{% endif %}
+  </div>
+
+  <div class="doc-footer">
+    Questions about this quote? Reply to this message or call.
+    {% if business.website %} &middot; {{ business.website }}{% endif %}
+  </div>
+</body>
+</html>

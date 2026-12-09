@@ -1,0 +1,542 @@
+/* document.css — document styles
+ *
+ * CSS variables are the override surface. To customise, append your own
+ * branding.css (via config.toml [branding] css_path) that redefines any
+ * of these variables. You do not need to touch this file.
+ *
+ * Variable reference:
+ *   --color1      Background / table even-row fill
+ *   --color2      Body text
+ *   --color3      Borders / table odd-row fill
+ *   --color4      Headings, links, brand primary colour
+ *   --accent      Sister-brand accent (section-heading rule)
+ *   --muted       De-emphasised text (BOM lines, footer)
+ *   --font-primary  Font stack
+ *   --font-mono     Monospace font stack (SKUs, IDs, amounts)
+ */
+
+:root {
+  /* Unified cross-brand neutrals (Suburban Woodshop / Sylvan Pens).
+     Body stays white — invoices are paper documents; the cream appears
+     as row fill and notice backgrounds. Brand primary + accent are set
+     in branding-suburban.css / branding-sylvan.css. */
+  --color1: #f8f3ec;   /* unified cream — row fill, notice bg */
+  --color2: #1a1612;   /* shared ink — body text */
+  --color3: #cfc5b3;   /* shared tan — borders, odd rows */
+  --color4: #6b5d49;   /* brand primary (default: Suburban walnut) */
+  --accent: #2b432b;   /* sister-brand accent (default: Sylvan forest) */
+  --muted:  #7a7168;   /* warm gray derived from the ink, for de-emphasis */
+  --font-primary: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Courier New", Courier, monospace;
+}
+
+/* ---- Page setup ---- */
+@page {
+  size: letter portrait;
+  margin: 0.75in;
+  @bottom-center {
+    content: "Page " counter(page) " of " counter(pages);
+    font-size: 8pt;
+    color: var(--color3);
+    font-family: var(--font-primary);
+  }
+}
+
+/* ---- Base ---- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-primary);
+  font-size: 10pt;
+  color: var(--color2);
+  background: white;
+  margin: 0;
+  padding: 0;
+  line-height: 1.45;
+}
+
+/* ---- Header ---- */
+.doc-header {
+  display: table;
+  width: 100%;
+  margin-bottom: 24pt;
+}
+
+.doc-header-left,
+.doc-header-right {
+  display: table-cell;
+  vertical-align: top;
+}
+
+.doc-header-right {
+  text-align: right;
+}
+
+.doc-logo {
+  max-height: 64pt;
+  max-width: 120pt;
+  display: block;
+  margin-bottom: 6pt;
+}
+
+.business-name {
+  font-size: 14pt;
+  font-weight: bold;
+  color: var(--color4);
+}
+
+/* The title and the meta rows share one shrink-to-fit block, so the meta
+   table's left edge lands under the first letter of the title and its
+   values right-align with the title's right edge. */
+.doc-title-block {
+  display: inline-block;
+  text-align: right;
+}
+
+.doc-title {
+  font-size: 22pt;
+  font-weight: bold;
+  color: var(--color4);
+  letter-spacing: 1pt;
+  text-transform: uppercase;
+  margin: 0 0 4pt 0;
+  white-space: nowrap;
+}
+
+.doc-meta {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 8pt;
+  color: var(--color2);
+  margin: 0;
+}
+
+.doc-meta td {
+  padding: 1pt 0;
+  border: none;
+  white-space: nowrap;
+}
+
+.doc-meta td.meta-label {
+  text-align: left;
+  padding-right: 10pt;
+}
+
+.doc-meta td.meta-value {
+  text-align: right;
+  font-weight: bold;
+}
+
+/* ---- Section headings ---- */
+.section-heading {
+  font-size: 10pt;
+  font-weight: bold;
+  color: var(--color4);
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+  border-bottom: 1.5pt solid var(--accent);
+  margin: 16pt 0 6pt 0;
+  padding-bottom: 2pt;
+}
+
+/* ---- Info grid (bill-to / ship-to) ---- */
+.info-grid {
+  display: table;
+  width: 100%;
+  margin-bottom: 12pt;
+}
+
+.info-cell {
+  display: table-cell;
+  width: 50%;
+  vertical-align: top;
+  padding-right: 12pt;
+}
+
+.info-label {
+  font-size: 8pt;
+  font-weight: bold;
+  color: var(--color4);
+  text-transform: uppercase;
+  letter-spacing: 0.4pt;
+  margin-bottom: 3pt;
+}
+
+.info-value {
+  font-size: 9.5pt;
+  line-height: 1.5;
+}
+
+/* ---- Tables -----------------------------------------------------------
+ * Rows are styled structurally, by class, rather than with nth-child
+ * striping. The detailed invoice nests sub-rows under each line item, and
+ * alternating fill cuts across that hierarchy instead of reinforcing it.
+ * ------------------------------------------------------------------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10pt;
+  font-size: 9.5pt;
+}
+
+table.doc-table {
+  border-bottom: 1pt solid var(--color4);
+}
+
+table.doc-table thead tr {
+  background-color: var(--color4);
+  color: #ffffff;
+}
+
+table.doc-table thead th {
+  padding: 5pt 8pt;
+  text-align: left;
+  font-weight: bold;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.6pt;
+  border: none;
+}
+
+table.doc-table thead th.num,
+table.doc-table thead th.amount {
+  text-align: right;
+}
+
+/* Caption row naming a line item inside an internal cost table.
+ * It reuses the brand primary rather than --accent: a theme is free to
+ * set --accent to a pale colour (Sylvan sets it to cream), which would
+ * put white caption text on a near-white band. Separation comes from a
+ * hairline rule and wider tracking instead of a second hue, so contrast
+ * holds whatever the palette. */
+table.doc-table thead tr.table-caption th {
+  background-color: var(--color4);
+  border-bottom: 0.75pt solid rgba(255, 255, 255, 0.4);
+  font-size: 8.5pt;
+  letter-spacing: 1.2pt;
+  padding-top: 6pt;
+  padding-bottom: 6pt;
+}
+
+table.doc-table tbody td {
+  padding: 5pt 8pt;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 0.5pt solid var(--color3);
+  vertical-align: top;
+}
+
+/* Amount columns: monospace so decimal points line up down the column. */
+td.amount,
+td.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* Plain data rows alternate, which only ever applies to flat tables. */
+table.doc-table tbody tr.row-alt {
+  background-color: var(--color1);
+}
+
+/* ---- Line item rows (customer invoices) ---- */
+
+/* Simple: one row per item, quietly striped. */
+table.doc-table tbody tr.item-row td {
+  padding-top: 6pt;
+  padding-bottom: 6pt;
+}
+
+table.doc-table tbody tr.item-row td.description {
+  font-weight: bold;
+}
+
+/* Detailed: the item name heads a block, sub-rows sit beneath it. */
+table.doc-table tbody tr.item-head {
+  background-color: var(--color1);
+}
+
+table.doc-table tbody tr.item-head td {
+  font-weight: bold;
+  font-size: 10pt;
+  padding-top: 7pt;
+  padding-bottom: 5pt;
+  border-bottom: none;
+  border-top: 1pt solid var(--color4);
+}
+
+table.doc-table tbody tr.item-head.first-item td {
+  border-top: none;
+}
+
+table.doc-table tbody tr.sub td {
+  background-color: transparent;
+  border-bottom: none;
+  padding-top: 2pt;
+  padding-bottom: 2pt;
+  font-size: 9pt;
+}
+
+table.doc-table tbody tr.sub td.description {
+  padding-left: 24pt;
+}
+
+table.doc-table tbody tr.sub-group td.description {
+  padding-left: 24pt;
+  font-weight: bold;
+}
+
+table.doc-table tbody tr.sub-material td.description {
+  padding-left: 40pt;
+  color: var(--muted);
+}
+
+table.doc-table tbody tr.sub td.amount {
+  color: var(--color2);
+}
+
+table.doc-table tbody tr.sub-material td.amount {
+  color: var(--muted);
+}
+
+/* Closing row of a line item block. */
+table.doc-table tbody tr.item-total td {
+  border-top: 0.5pt solid var(--color3);
+  border-bottom: none;
+  font-weight: bold;
+  padding-top: 4pt;
+  padding-bottom: 8pt;
+}
+
+/* Subtotal row inside an internal cost table. */
+table.doc-table tbody tr.group-row {
+  background-color: var(--color1);
+}
+
+table.doc-table tbody tr.group-row td {
+  font-weight: bold;
+  border-bottom: none;
+  border-top: 0.5pt solid var(--color3);
+}
+
+/* ---- Totals ladder ---- */
+
+.totals-table {
+  width: 46%;
+  margin-left: auto;
+  margin-top: 4pt;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+}
+
+.totals-table td {
+  padding: 3pt 8pt;
+  border: none;
+}
+
+.totals-table td.label {
+  text-align: left;
+}
+
+.totals-table td.value {
+  text-align: right;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* Keeps "Discount (SPRING10) - 10.0%" on one line at a smaller size
+   rather than wrapping the qualifier onto its own line. */
+.totals-table .qualifier {
+  color: var(--muted);
+  font-size: 8.5pt;
+  white-space: nowrap;
+}
+
+.totals-table .totals-rule td {
+  border-top: 0.5pt solid var(--color3);
+  font-weight: bold;
+  padding-top: 5pt;
+}
+
+.totals-table .totals-final-row td {
+  border-top: 1.25pt solid var(--color4);
+  font-weight: bold;
+  font-size: 11.5pt;
+  color: var(--color4);
+  padding-top: 6pt;
+}
+
+/* ---- Notices ---- */
+
+.notice {
+  border-left: 3pt solid var(--color4);
+  padding: 6pt 10pt;
+  background: var(--color1);
+  margin: 12pt 0;
+  font-size: 9pt;
+}
+
+.notice-refund {
+  border-left-color: #8b1a1a;
+  background: #fbf1ef;
+}
+
+.notice-internal {
+  border-left-color: #8b1a1a;
+  background: #fbf1ef;
+  font-weight: bold;
+}
+
+/* ---- Payment section ---- */
+
+.payment-section {
+  margin-top: 16pt;
+}
+
+.pay-btn {
+  display: inline-block;
+  padding: 7pt 16pt;
+  background-color: var(--color4);
+  color: #ffffff !important;
+  text-decoration: none;
+  border-radius: 2pt;
+  font-size: 9.5pt;
+  font-weight: bold;
+  letter-spacing: 0.3pt;
+  margin-right: 8pt;
+  margin-top: 6pt;
+}
+
+/* ---- Footer ---- */
+
+.doc-footer {
+  margin-top: 26pt;
+  padding-top: 8pt;
+  border-top: 0.5pt solid var(--color3);
+  font-size: 8.5pt;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---- Internal: confidential marking ---- */
+
+.confidential-banner {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: #7d2b24;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 12pt;
+  letter-spacing: 2.5pt;
+  text-transform: uppercase;
+  padding: 7pt 6pt;
+  margin: 0 0 18pt 0;
+}
+
+@page {
+  @top-center {
+    content: string(confidential-running);
+    font-size: 7.5pt;
+    letter-spacing: 1.5pt;
+    color: #7d2b24;
+    font-family: var(--font-primary);
+  }
+}
+
+.confidential-running {
+  string-set: confidential-running content();
+  position: absolute;
+  left: -9999pt;
+  height: 0;
+}
+
+/* ---- Internal: cost tables ---- */
+
+.cost-table {
+  font-size: 8.5pt;
+}
+
+/* Nine columns of figures: keep every header on one line and let the
+   tighter type buy the width to do it. */
+table.doc-table.cost-table thead th {
+  white-space: nowrap;
+  font-size: 7.5pt;
+  letter-spacing: 0.35pt;
+  padding-left: 6pt;
+  padding-right: 6pt;
+}
+
+table.doc-table.cost-table tbody td {
+  padding-left: 6pt;
+  padding-right: 6pt;
+}
+
+.cost-table tbody td {
+  padding: 4pt 8pt;
+}
+
+.margin-positive {
+  color: #2b432b;
+}
+
+.margin-negative {
+  color: #8b1a1a;
+}
+
+/* ---- Print / WeasyPrint ---- */
+
+@media print {
+  .no-print { display: none !important; }
+  section { page-break-inside: avoid; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; page-break-after: auto; }
+  tr.item-head { page-break-after: avoid; }
+  tr.item-total { page-break-before: avoid; }
+  .section-heading { page-break-after: avoid; }
+}
+
+
+/* ---- Worksheet: margin summary ---- */
+
+.margin-grid {
+  display: table;
+  width: 100%;
+  margin: 10pt 0 14pt;
+  border-collapse: collapse;
+}
+
+.margin-cell {
+  display: table-cell;
+  width: 25%;
+  padding: 7pt 9pt;
+  border: 0.5pt solid var(--color3);
+  text-align: center;
+}
+
+.margin-label {
+  font-size: 7.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+  color: var(--muted);
+  display: block;
+}
+
+.margin-value {
+  font-size: 13pt;
+  font-weight: bold;
+  font-family: var(--font-mono);
+  color: var(--color4);
+}
+
+/* ---- Terms and payment note ---- */
+
+.terms {
+  margin-top: 14pt;
+  font-size: 8.5pt;
+  color: var(--muted);
+}
