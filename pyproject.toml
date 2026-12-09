@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proprietor"
+dynamic = ["version"]
+description = "Small-business management: records, documents, brand and website"
+readme = "README.md"
+license = { text = "Proprietary" }
+requires-python = ">=3.12"
+authors = [{ name = "Indevlin, LLC" }]
+dependencies = [
+    "PyYAML>=6.0",
+    "Jinja2>=3.1",
+    "markdown-it-py>=3.0",
+    "mdit-py-plugins>=0.4",
+    "Pillow>=10.0",
+    "weasyprint>=62.0",
+    "PySide6-Essentials>=6.10.1",
+]
+
+[project.gui-scripts]
+proprietor = "proprietor.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"proprietor" = ["assets/**/*", "themes/**/*", "plugins/**/templates/**/*", "plugins/**/static/**/*",
+                "plugins/documents/doc_templates/*"]
+
+[tool.setuptools.dynamic]
+version = { file = "version" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

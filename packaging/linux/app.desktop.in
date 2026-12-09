@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=@NAME@
+Comment=Your business: website, products, orders and brand
+Exec=@EXEC@ %F
+Icon=@ICON@
+Terminal=false
+Categories=Office;Finance;

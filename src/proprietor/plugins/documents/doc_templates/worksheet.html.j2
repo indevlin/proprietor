@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Worksheet &mdash; {{ order.title }}</title>
+  <style>{{ css|safe }}</style>
+</head>
+<body>
+
+  {# Repeats in the top margin of every page, not only the first. #}
+  <div class="confidential-running">Confidential &mdash; Internal Use Only</div>
+  <div class="confidential-banner">Confidential &mdash; Internal Use Only</div>
+
+  {% include "_header.html.j2" %}
+
+  {# ---- The four numbers that say whether the job was worth taking ---- #}
+  {% if sections.margin %}
+  <div class="margin-grid">
+    <div class="margin-cell">
+      <span class="margin-label">Charged</span>
+      <span class="margin-value">{{ totals.grand_total.format(cur) }}</span>
+    </div>
+    <div class="margin-cell">
+      <span class="margin-label">Material cost</span>
+      <span class="margin-value">{{ totals.materials_cost.format(cur) }}</span>
+    </div>
+    <div class="margin-cell">
+      <span class="margin-label">Margin</span>
+      <span class="margin-value">{{ totals.margin.format(cur) }}</span>
+    </div>
+    <div class="margin-cell">
+      <span class="margin-label">Per hour worked</span>
+      <span class="margin-value">{{ totals.effective_hourly.format(cur) }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ---- Every part, costed ---- #}
+  {% if sections.parts %}
+  <div class="section-heading">Parts &amp; Materials</div>
+  {% for line in totals.lines %}
+  <table class="doc-table cost-table">
+    <thead>
+      <tr class="table-caption">
+        <th colspan="{{ 8 if sections.unit_costs else 5 }}">{{ line.name }}</th>
+      </tr>
+      <tr>
+        <th>Part</th>
+        <th>Material</th>
+        <th class="num">Qty</th>
+        <th class="num">Measure</th>
+        {% if sections.unit_costs %}
+        <th class="num">Unit Cost</th>
+        <th class="num">Markup</th>
+        {% endif %}
+        <th class="num">Cost</th>
+        <th class="num">Charged</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cost in line.costs %}
+      <tr{% if loop.index0 is odd %} class="row-alt"{% endif %}>
+        <td>{{ cost.part }}</td>
+        <td>{{ cost.material_label }}</td>
+        <td class="num">{{ cost.qty | number }}</td>
+        <td class="num">{{ cost.billable | number(3) }} <span class="qualifier">{{ unit_of(cost.material) }}</span></td>
+        {% if sections.unit_costs %}
+        <td class="num">{{ cost.unit_cost | money(cur) }}</td>
+        <td class="num">{{ "%.2f"|format(cost.markup) }}&times;</td>
+        {% endif %}
+        <td class="num">{{ cost.cost.format(cur) }}</td>
+        <td class="num">{{ cost.charge.format(cur) }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="group-row">
+        <td colspan="{{ 6 if sections.unit_costs else 3 }}">Materials subtotal</td>
+        <td class="num">{{ line.materials_cost.format(cur) }}</td>
+        <td class="num">{{ line.materials_charge.format(cur) }}</td>
+      </tr>
+    </tbody>
+  </table>
+  {% endfor %}
+  {% endif %}
+
+  {# ---- Time ---- #}
+  {% if sections.time_detail and totals.total_hours %}
+  <div class="section-heading">Time</div>
+  <table class="doc-table cost-table">
+    <thead>
+      <tr>
+        <th>Line</th>
+        <th>Category</th>
+        <th class="num">Hours</th>
+        <th class="num">Rate</th>
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set ns = namespace(row=0) %}
+      {% for line in totals.lines %}
+        {% for entry in line.time %}
+        <tr{% if ns.row is odd %} class="row-alt"{% endif %}>
+          <td>{{ line.name }}</td>
+          <td>{{ entry.name }}</td>
+          <td class="num">{{ entry.hours | number }}</td>
+          <td class="num">{{ entry.rate | money(cur) }}</td>
+          <td class="num">{{ entry.total.format(cur) }}</td>
+        </tr>
+        {% set ns.row = ns.row + 1 %}
+        {% endfor %}
+      {% endfor %}
+      {% for entry in totals.order_time %}
+      <tr{% if ns.row is odd %} class="row-alt"{% endif %}>
+        <td>&mdash;</td>
+        <td>{{ entry.name }}</td>
+        <td class="num">{{ entry.hours | number }}</td>
+        <td class="num">{{ entry.rate | money(cur) }}</td>
+        <td class="num">{{ entry.total.format(cur) }}</td>
+      </tr>
+      {% set ns.row = ns.row + 1 %}
+      {% endfor %}
+      <tr class="group-row">
+        <td colspan="2">Total</td>
+        <td class="num">{{ totals.total_hours | number }}</td>
+        <td class="num"></td>
+        <td class="num">{{ totals.time_total.format(cur) }}</td>
+      </tr>
+    </tbody>
+  </table>
+  {% endif %}
+
+  {# ---- Per-line profitability ---- #}
+  <div class="section-heading">Line Summary</div>
+  <table class="doc-table cost-table">
+    <thead>
+      <tr>
+        <th>Line</th>
+        <th class="num">Mat. cost</th>
+        <th class="num">Mat. charged</th>
+        <th class="num">Time</th>
+        <th class="num">Charged</th>
+        <th class="num">Margin</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in totals.lines %}
+      <tr{% if loop.index0 is odd %} class="row-alt"{% endif %}>
+        <td>
+          {{ line.name }}
+          {%- if line.is_fixed %} <span class="qualifier">(fixed)</span>{% endif %}
+        </td>
+        <td class="num">{{ line.materials_cost.format(cur) }}</td>
+        <td class="num">{{ line.materials_charge.format(cur) }}</td>
+        <td class="num">{{ line.time_total.format(cur) }}</td>
+        <td class="num">{{ line.charge.format(cur) }}</td>
+        <td class="num {{ 'margin-positive' if line.margin.amount >= 0 else 'margin-negative' }}">
+          {{ line.margin.format(cur) }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "_totals.html.j2" %}
+
+  {# ---- Status history: the record of how this order moved ---- #}
+  {% if order.history %}
+  <div class="section-heading">History</div>
+  <table class="doc-table cost-table">
+    <thead>
+      <tr><th>When</th><th>From</th><th>To</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in order.history %}
+      <tr{% if loop.index0 is odd %} class="row-alt"{% endif %}>
+        <td>{{ entry.at }}</td>
+        <td>{{ entry['from'] }}</td>
+        <td>{{ entry.to }}</td>
+        <td>{{ entry.note | default('', true) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <div class="doc-footer">
+    {{ business.name }} &middot; Internal worksheet &mdash; not for the customer
+  </div>
+
+</body>
+</html>

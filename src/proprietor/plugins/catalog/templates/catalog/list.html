@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "catalog/partials.html" as c %}
+{% block main %}
+<div class="container">
+  <div class="article-meta"><span class="title">{{ page.params.title or "Catalog" }}</span></div>
+  <hr/>
+  {% if page.content %}<div class="article">{{ page.content|safe }}</div>{% endif %}
+  {% set groups = site.catalog_groups(page.regular_pages) %}
+  {% if groups %}
+    {% for name, items in groups %}
+    {% if name %}<h2 class="catalog-group">{{ name }}</h2>{% endif %}
+    <div class="product-grid">{% for p in items %}{{ c.card(p, site) }}{% endfor %}</div>
+    {% endfor %}
+  {% else %}
+    <p class="empty-state">Nothing listed yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

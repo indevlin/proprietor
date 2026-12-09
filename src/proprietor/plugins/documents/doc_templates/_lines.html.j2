@@ -1,0 +1,82 @@
+{# Line items. How much detail appears is entirely section-driven, which
+   is what lets one template serve a one-line market receipt and a
+   fully itemised commission. #}
+<div class="section-heading">Items</div>
+<table class="doc-table">
+  <thead>
+    <tr>
+      <th>Description</th>
+      {% if show_qty %}<th class="amount" style="width:10%;">Qty</th>{% endif %}
+      <th class="amount" style="width:22%;">Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in totals.lines %}
+      {% set detailed = sections.materials or sections.time_detail %}
+      <tr class="{{ 'item-head' if detailed else 'item-row' }}{% if loop.first %} first-item{% endif %}">
+        {% if detailed %}
+        <td class="description" colspan="{{ 3 if show_qty else 2 }}">{{ line.name }}</td>
+        {% else %}
+        <td class="description">{{ line.name }}</td>
+        {% if show_qty %}<td class="amount">{{ line.qty | number }}</td>{% endif %}
+        <td class="amount">{{ line.charge.format(cur) }}</td>
+        {% endif %}
+      </tr>
+
+      {% if detailed %}
+        {% if sections.materials and line.groups %}
+          <tr class="sub sub-group">
+            <td class="description">Materials</td>
+            {% if show_qty %}<td class="amount"></td>{% endif %}
+            <td class="amount">{% if sections.material_costs %}{{ line.materials_charge.format(cur) }}{% endif %}</td>
+          </tr>
+          {% for group in line.groups %}
+          <tr class="sub sub-material">
+            <td class="description">{{ group.label }}</td>
+            {% if show_qty %}<td class="amount">{{ group.qty | number }}</td>{% endif %}
+            <td class="amount">{% if sections.material_costs %}{{ group.charge.format(cur) }}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+
+        {% for entry in line.time %}
+          {% if entry.is_billable() %}
+          <tr class="sub">
+            <td class="description">
+              {%- if sections.time_detail -%}
+                {{ entry.name }}: {{ entry.hours | number }} hours @ {{ entry.rate | money(cur) }}/hr
+              {%- else -%}
+                {{ entry.name }}
+              {%- endif -%}
+            </td>
+            {% if show_qty %}<td class="amount"></td>{% endif %}
+            <td class="amount">{{ entry.total.format(cur) }}</td>
+          </tr>
+          {% endif %}
+        {% endfor %}
+
+        <tr class="item-total">
+          <td class="description">Item total{% if line.is_fixed %} <span class="qualifier">(fixed price)</span>{% endif %}</td>
+          {% if show_qty %}<td class="amount">{{ line.qty | number }}</td>{% endif %}
+          <td class="amount">{{ line.charge.format(cur) }}</td>
+        </tr>
+      {% endif %}
+    {% endfor %}
+
+    {% for entry in totals.order_time %}
+      {% if entry.is_billable() %}
+      <tr class="item-row">
+        <td class="description">
+          {%- if sections.time_detail -%}
+            {{ entry.name }}: {{ entry.hours | number }} hours @ {{ entry.rate | money(cur) }}/hr
+          {%- else -%}
+            {{ entry.name }}
+          {%- endif -%}
+        </td>
+        {% if show_qty %}<td class="amount"></td>{% endif %}
+        <td class="amount">{{ entry.total.format(cur) }}</td>
+      </tr>
+      {% endif %}
+    {% endfor %}
+  </tbody>
+</table>
