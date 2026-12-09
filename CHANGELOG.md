@@ -17,5 +17,8 @@ Last updated: 20261209
 - Build scripts for Linux, macOS and Windows, using the active Python environment rather than creating one; scripts/rename.py.
 - Qt from PySide6-Essentials only.
 
+### Added: the site's version in each page
+- The standard theme writes `<meta name="version">` from the site's `version` file (site/version, else the workspace's).
+
 ### Fixed: document styles
 - The document stylesheet was HTML-escaped inside the PDF templates, so quoted font names never applied.
