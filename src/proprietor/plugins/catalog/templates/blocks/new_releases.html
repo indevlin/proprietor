@@ -1,5 +1,5 @@
-{% import "software/partials.html" as sw %}
-{% set sorted = site.software_sorted(site.regular_pages("software")) %}
+{% import "catalog/software_partials.html" as sw %}
+{% set sorted = site.software_sorted(site.catalog_of_kind("software")) %}
 {% if sorted.new %}
 <div class="article-meta"><span class="title">New releases</span></div>
 <div class="sw-features">{% for p in sorted.new %}{{ sw.feature(p, site) }}{% endfor %}</div>

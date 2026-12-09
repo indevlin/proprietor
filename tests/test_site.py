@@ -7,7 +7,7 @@ from proprietor.workspace import Workspace
 
 
 def make(tmp_path: Path, plugins=None) -> Workspace:
-    return Workspace.create(tmp_path / "biz", "Test Shop", plugins=plugins or ["brand", "site", "catalog", "software"])
+    return Workspace.create(tmp_path / "biz", "Test Shop", plugins=plugins or ["brand", "site", "catalog"])
 
 
 def test_new_workspace_builds(tmp_path):
@@ -33,9 +33,10 @@ def test_drafts_only_in_preview(tmp_path):
 
 def test_product_costs_never_published(tmp_path):
     ws = make(tmp_path)
-    (ws.records("products") / "table.md").write_text("""---
+    (ws.records("catalog") / "table.md").write_text("""---
 format: 1
-kind: product
+kind: item
+category: Catalog
 id: table
 title: Table
 listing: {price: 480, blurb: A table}
@@ -52,9 +53,15 @@ Body text.
 
 def test_software_pages_and_platforms(tmp_path):
     ws = make(tmp_path)
-    (ws.records("software") / "app.md").write_text("""---
+    from proprietor.plugins.catalog.model import Categories
+    cats = Categories.load(ws)
+    cats.ensure("Software", "software")
+    cats.save()
+    (ws.records("catalog") / "software").mkdir(parents=True)
+    (ws.records("catalog") / "software" / "app.md").write_text("""---
 format: 1
-kind: software
+kind: item
+category: Software
 title: An App
 linkTitle: APP
 platforms: [Linux, macOS]

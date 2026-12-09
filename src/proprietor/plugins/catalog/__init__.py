@@ -1,9 +1,19 @@
-"""Catalog: products for sale, listed on the website straight from their records.
+"""Catalog: everything you make, sell or publish, filed in a tree of categories.
 
-A product record (records/products/<id>.md) is a recipe with costs. Only
-what is named in LISTING_KEYS crosses to the website; materials appear by
-name only, never with costs. The templates name each field they show, so
-nothing reaches a page by simply existing in a record.
+Categories live in records/catalog.toml and items in records/catalog/ (see
+model.py for both formats). Each top-level category declares a kind that
+decides which fields its items have and how their pages look:
+
+    software        titles you publish: platforms, where to get it, screenshots
+    made-to-order   goods with a recipe (materials and time) for quoting
+    general         goods with a price and a picture
+
+An item may override its category's kind with ``type:``.
+
+On the website each category is a page at its path (/software/,
+/software/applications/), listing the items below it; each item is a page
+under its top-level category (/software/edld/). Only fields the templates
+name reach a page; recipe costs never do.
 """
 
 from __future__ import annotations
@@ -12,10 +22,13 @@ from datetime import datetime
 
 from .. import HomeBlock, Panel, Plugin
 from ...site.content import Page
+from .model import KINDS, Categories, Item, items, products  # noqa: F401
 
-LISTING_KEYS = ("featured", "category", "sku", "blurb", "price", "price_from", "price_note",
+LISTING_KEYS = ("featured", "sku", "blurb", "price", "price_from", "price_note",
                 "stock", "sold_out", "lead_time", "dimensions", "finish", "weight",
                 "shipping", "images", "order_url")
+DROP = ("format", "kind", "mdocket", "type", "category", "materials", "lines", "listing", "id",
+        "updated", "summary")
 
 
 def to_number(value):
@@ -30,94 +43,304 @@ def to_number(value):
         return None
 
 
-def products(ws):
-    from ...records.models import Product, RecordError, peek_kind
-    root = ws.records("products")
-    out = []
-    if not root.is_dir():
-        return out
-    for path in sorted(root.rglob("*.md")):
-        if peek_kind(path) not in (None, "product"):
-            continue
-        try:
-            out.append(Product.load(path))
-        except RecordError:
-            continue
-    return out
+def default_home(ws) -> list[str]:
+    """The home blocks a site gets until site.toml lists its own."""
+    if ws.enabled("catalog"):
+        if PLUGIN.has_software(ws):
+            return ["hero", "new_releases", "news", "software", "software_filters"]
+        return ["intro", "catalog_featured", "news"]
+    return ["intro", "news"]
 
 
-def page_for(product) -> Page:
-    listing = {k: product.listing[k] for k in LISTING_KEYS if k in product.listing}
-    for key in ("price", "price_from"):
-        if key in listing:
-            listing[key] = to_number(listing[key])
-    params = {
-        "title": product.title,
-        "summary": product.summary,
-        "tags": list(product.tags),
-        "listing": listing,
-        "product": {"materials": [m.label or name for name, m in product.materials.items()]
-                    or list((product.extra.get("product") or {}).get("materials") or [])},
-    }
-    for key in ("categories", "date", "weight", "description", "aliases"):
-        if key in product.extra:
-            params[key] = product.extra[key]
-    if "date" not in params and product.updated:
-        params["date"] = datetime(product.updated.year, product.updated.month, product.updated.day)
-    return Page(kind="page", path=f"/catalog/{product.id}/", params=params, body=product.body,
-                source=product.path, section="catalog", origin="catalog")
+def item_page(it: Item, cats: Categories) -> Page:
+    kind = it.kind(cats)
+    data = it.data
+    params = {k: v for k, v in data.items() if k not in DROP}
+    params["title"] = it.title
+    params["catalog"] = {"kind": kind, "category": it.category, "id": it.id}
+    if kind == "software":
+        layout = "catalog/software"
+    else:
+        layout = "catalog/product"
+        src = data.get("listing") if isinstance(data.get("listing"), dict) else {}
+        listing = {k: src[k] for k in LISTING_KEYS if k in src}
+        for key in ("price", "price_from"):
+            if key in listing:
+                listing[key] = to_number(listing[key])
+        if not listing.get("blurb") and (data.get("description") or data.get("summary")):
+            listing["blurb"] = data.get("description") or data.get("summary")
+        params["listing"] = listing
+        mats = data.get("materials") or {}
+        names = [(m.get("label") if isinstance(m, dict) else None) or name
+                 for name, m in mats.items()] if isinstance(mats, dict) else []
+        if not names and isinstance(data.get("product"), dict):
+            names = list(data["product"].get("materials") or [])
+        params["product"] = {"materials": names}
+        if "date" not in params and data.get("updated"):
+            u = data["updated"]
+            params["date"] = datetime(u.year, u.month, u.day) if hasattr(u, "year") else u
+    params.setdefault("layout", layout)
+    top = cats.slug_parts(it.category)[:1] or ["catalog"]
+    return Page(kind="page", path=it.url(cats), params=params, body=it.doc.body, source=it.path,
+                section=top[0], origin="catalog")
+
+
+def category_page(c, cats: Categories) -> Page:
+    params = {"title": c.name, "layout": "catalog/category"}
+    if c.description:
+        params["description"] = c.description
+    if c.aliases:
+        params["aliases"] = list(c.aliases)
+    return Page(kind="section", path=cats.url(c.path), params=params,
+                section=cats.slug_parts(c.path)[0], origin="catalog")
 
 
 class CatalogPlugin(Plugin):
     id = "catalog"
     name = "Catalog"
-    summary = "Products with recipes and prices, listed on your website."
+    summary = "Everything you make, sell or publish, in categories, each with its own page on your website."
     glyph = "store"
     requires = ("site",)
 
     def initialise(self, ws) -> None:
-        ws.records("products").mkdir(parents=True, exist_ok=True)
-        idx = ws.site_dir / "content" / "catalog" / "_index.md"
-        if not idx.exists():
-            idx.parent.mkdir(parents=True, exist_ok=True)
-            idx.write_text("---\ntitle: Catalog\n---\n", encoding="utf-8")
+        ws.records("catalog").mkdir(parents=True, exist_ok=True)
+        cats = Categories.load(ws)
+        if not cats.tops():
+            cats.ensure("Catalog", "made-to-order")
+            cats.save()
+
+    def has_software(self, ws) -> bool:
+        cats = Categories.load(ws)
+        return any(cats.kind_of(c.path) == "software" for c in cats.tops()) or \
+            any(it.override == "software" for it in items(ws))
+
+    def taxonomies(self, ws=None) -> dict[str, str]:
+        return {"platform": "platforms"} if ws is not None and self.has_software(ws) else {}
 
     def site_pages(self, ws, site) -> list:
-        return [page_for(p) for p in products(ws) if p.published or (site.preview and p.listing)]
+        cats = Categories.load(ws)
+        out = []
+        for it in items(ws):
+            if not it.category:
+                continue
+            cats.ensure(it.category)
+            out.append(item_page(it, cats))
+        content = ws.site_dir / "content"
+        for c in cats.all():
+            url = cats.url(c.path)
+            if (content / url.strip("/") / "_index.md").is_file():
+                continue
+            out.append(category_page(c, cats))
+        site._catalog = cats
+        return out
+
+    def site_ready(self, builder) -> None:
+        """Category pages own their items: breadcrumbs and lists follow the tree."""
+        from ...site.build import by_weight
+        cats: Categories = getattr(builder, "_catalog", None) or Categories.load(builder.ws)
+        sections = {}
+        for c in cats.all():
+            page = builder.by_path.get(cats.url(c.path))
+            if page is None or page.kind != "section":
+                continue
+            page.params.setdefault("layout", "catalog/category")
+            page.params["catalog"] = {"category": c.path, "kind": cats.kind_of(c.path)}
+            if c.description and not page.params.get("description"):
+                page.params["description"] = c.description
+            if c.aliases and not page.params.get("aliases"):
+                page.params["aliases"] = list(c.aliases)
+            sections[c.path] = page
+        for p in builder.pages:
+            if p.origin != "catalog" or p.kind != "page":
+                continue
+            target = sections.get((p.params.get("catalog") or {}).get("category"))
+            if target is None or target is p.parent:
+                continue
+            if p.parent is not None and p in p.parent.pages:
+                p.parent.pages.remove(p)
+            p.parent = target
+            if p.listed:
+                target.pages.append(p)
+        for s in sections.values():
+            s.pages = by_weight(s.pages)
+
+    def static_dir(self):
+        return None
+
+    def write_assets(self, ws, builder) -> None:
+        if self.has_software(ws):
+            src = self.folder() / "static" / "res" / "software.css"
+            builder._write("res/software.css", src.read_text(encoding="utf-8"))
+
+    def site_css(self, ws, site) -> list[str]:
+        return ["/res/software.css"] if self.has_software(ws) else []
 
     def site_helpers(self, builder) -> dict:
+        from ...site.build import by_date, by_weight
+
+        def cats() -> Categories:
+            c = getattr(builder, "_catalog", None)
+            if c is None:
+                c = builder._catalog = Categories.load(builder.ws)
+            return c
+
+        def all_items() -> list[Page]:
+            return [p for p in builder.pages if p.origin == "catalog" and p.kind == "page" and p.listed]
+
+        def category_of(page) -> str:
+            return ((page.params.get("catalog") or {}).get("category") or "") if page is not None else ""
+
+        def catalog_items(page_or_path=None, recursive: bool = True) -> list[Page]:
+            path = page_or_path if isinstance(page_or_path, str) else category_of(page_or_path)
+            if not path:
+                return by_weight(all_items())
+            inside = set(cats().subtree(path)) if recursive else {path}
+            return by_weight([p for p in all_items() if category_of(p) in inside])
+
+        def catalog_children(page) -> list[Page]:
+            out = []
+            for c in cats().children(category_of(page)):
+                pg = builder.by_path.get(cats().url(c.path))
+                if pg is not None:
+                    out.append(pg)
+            return out
+
+        def catalog_top(page):
+            parts = category_of(page).split("/")
+            return builder.by_path.get(cats().url(parts[0])) if parts and parts[0] else None
+
+        def catalog_tops(kind=None) -> list[Page]:
+            out = []
+            for c in cats().tops():
+                if kind and cats().kind_of(c.path) != kind:
+                    continue
+                pg = builder.by_path.get(cats().url(c.path))
+                if pg is not None:
+                    out.append(pg)
+            return out
+
+        def catalog_of_kind(kind: str) -> list[Page]:
+            return [p for p in by_weight(all_items()) if catalog_kind(p) == kind]
+
+        def catalog_goods() -> list[Page]:
+            return [p for p in catalog_tops() if catalog_kind(p) != "software"]
+
+        def catalog_kind(page) -> str:
+            return (page.params.get("catalog") or {}).get("kind") or "general"
+
+        def catalog_item(name: str):
+            for p in all_items():
+                if (p.params.get("catalog") or {}).get("id") == name or p.path.rstrip("/").endswith("/" + name):
+                    return p
+            return None
+
+        def catalog_groups(page) -> list:
+            """(name, items) per child category, then items filed directly here."""
+            out = []
+            for child in catalog_children(page):
+                found = catalog_items(child)
+                if found:
+                    out.append((child.title, found))
+            direct = catalog_items(page, recursive=False)
+            if direct:
+                out.append(("Other" if out else "", direct))
+            return out
+
         def featured(pages):
             pages = [p for p in pages if p.kind == "page"]
             f = [p for p in pages if (p.params.get("listing") or {}).get("featured")]
             return (f or pages)[:3]
 
-        def groups(pages):
-            out: dict[str, list] = {}
-            other = []
-            for p in pages:
-                cat = (p.params.get("listing") or {}).get("category")
-                (out.setdefault(str(cat), []) if cat else other).append(p)
-            result = sorted(out.items(), key=lambda kv: kv[0].lower())
-            if other:
-                result.append(("Other" if result else "", other))
-            return result
-        return {"catalog_featured": featured, "catalog_groups": groups}
+        def sorted_titles(pages):
+            tag = (builder.config.params.get("software") or {}).get("newReleaseTag", "New Releases")
+            pages = [p for p in pages if p.kind == "page"]
+            new = [p for p in by_date(pages) if tag in (p.params.get("tags") or [])]
+            rest = [p for p in by_weight(pages) if tag not in (p.params.get("tags") or [])]
+            return {"new": new, "rest": rest}
+
+        def price_text(page) -> str:
+            sale = page.params.get("sale") or {}
+            s = page.params.get("software") or {}
+            if isinstance(sale, dict) and sale.get("price") not in (None, ""):
+                try:
+                    amount = f"{float(sale['price']):.2f}"
+                except (TypeError, ValueError):
+                    amount = str(sale["price"])
+                text = f"{sale.get('currency', '$')}{amount}"
+                if sale.get("note"):
+                    text += f" ({sale['note']})"
+                return text
+            return str(s.get("price") or "")
+
+        return {"catalog_items": catalog_items, "catalog_children": catalog_children,
+                "catalog_top": catalog_top, "catalog_tops": catalog_tops, "catalog_goods": catalog_goods,
+                "catalog_of_kind": catalog_of_kind,
+                "catalog_kind": catalog_kind, "catalog_item": catalog_item, "catalog_groups": catalog_groups,
+                "catalog_featured": featured, "software_sorted": sorted_titles, "software_price": price_text}
 
     def home_blocks(self) -> list[HomeBlock]:
-        return [HomeBlock("catalog_featured", "Featured products", "Catalog buttons and three featured products.")]
+        return [HomeBlock("catalog_featured", "Featured", "Catalog buttons and three featured items."),
+                HomeBlock("new_releases", "New releases", "Software tagged New Releases, as large cards."),
+                HomeBlock("software", "Software", "Six more software titles, as cards."),
+                HomeBlock("software_filters", "Software filters", "The category and tag chips.")]
+
+    def add_cli(self, sub) -> None:
+        p = sub.add_parser("catalog", help="categories and items")
+        p.add_argument("action", choices=["list", "migrate"],
+                       help="list: the tree and its items; migrate: move records/software and "
+                            "records/products into the catalog")
+        p.add_argument("--dry-run", action="store_true", help="migrate: show what would change")
+        p.set_defaults(func=_cli)
 
     def panels(self) -> list[Panel]:
         def factory(ws, window):
-            from ...gui.records_panel import ProductsPanel
-            return ProductsPanel(ws, window)
-        return [Panel("products", "Products", "store", factory, order=31)]
+            from ...gui.catalog_panel import CatalogPanel
+            return CatalogPanel(ws, window)
+        return [Panel("catalog", "Catalog", "store", factory, order=30)]
 
     def checks(self, ws) -> list[str]:
         out = []
-        for p in products(ws):
-            if p.published and not (p.listing.get("price") or p.listing.get("price_from")):
-                out.append(f"{p.id}: listed without a price (shows 'Price on request')")
+        cats = Categories.load(ws)
+        static = ws.site_dir / "static"
+        for it in items(ws):
+            name = it.path.relative_to(ws.records("catalog")).as_posix()
+            if not it.category:
+                out.append(f"{name}: no category, so it is not on the website")
+                continue
+            if it.category not in cats:
+                out.append(f"{name}: category {it.category!r} is not in catalog.toml")
+            if it.kind(cats) == "software":
+                icon = (it.data.get("software") or {}).get("icon")
+                if icon and not (static / str(icon).lstrip("/")).is_file():
+                    out.append(f"{name}: icon {icon} not found in site/static")
+            elif not it.draft:
+                l = it.data.get("listing") or {}
+                if not (l.get("price") or l.get("price_from")):
+                    out.append(f"{name}: listed without a price (shows 'Price on request')")
+        legacy = [d for d in ("software", "products") if ws.records(d).is_dir() and any(ws.records(d).rglob("*.md"))]
+        if legacy:
+            out.append(f"records/{' and records/'.join(legacy)} not yet moved: run 'catalog migrate'")
         return out
+
+
+def _cli(args, ws) -> int:
+    if args.action == "list":
+        cats = Categories.load(ws)
+        found = items(ws)
+        for c in cats.all():
+            kind = f"  [{KINDS.get(cats.kind_of(c.path), '?')}]" if c.depth == 0 else ""
+            print(f"{'  ' * c.depth}{c.name}  {cats.url(c.path)}{kind}")
+            for it in [i for i in found if i.category == c.path]:
+                flag = " (draft)" if it.draft else ""
+                over = f" [{KINDS[it.override]}]" if it.override else ""
+                print(f"{'  ' * (c.depth + 1)}- {it.short}  {it.url(cats)}{over}{flag}")
+        for it in [i for i in found if not i.category]:
+            print(f"- {it.short}  (no category)")
+        return 0
+    from .migrate import migrate
+    for line in migrate(ws, dry_run=args.dry_run):
+        print(line)
+    return 0
 
 
 PLUGIN = CatalogPlugin()

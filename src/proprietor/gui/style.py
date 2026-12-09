@@ -53,6 +53,10 @@ QListWidget {{ background: {SURFACE}; border: 1px solid {LINE}; border-radius: 8
 QListWidget::item {{ padding: 8px 8px; border-radius: 6px; color: {INK}; }}
 QListWidget::item:selected {{ background: {ACCENT_SOFT}; color: {INK}; }}
 QListWidget::item:hover {{ background: #f0f3f0; }}
+QTreeWidget {{ background: {SURFACE}; border: 1px solid {LINE}; border-radius: 8px; padding: 4px; outline: none; }}
+QTreeWidget::item {{ padding: 5px 4px; border-radius: 6px; color: {INK}; }}
+QTreeWidget::item:selected {{ background: {ACCENT_SOFT}; color: {INK}; }}
+QTreeWidget::item:hover {{ background: #f0f3f0; }}
 QCheckBox {{ spacing: 8px; }}
 QScrollArea {{ border: none; background: transparent; }}
 QScrollArea > QWidget > QWidget {{ background: transparent; }}

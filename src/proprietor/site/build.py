@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import datetime as dt
 import html as _html
+import os
+import re
 import shutil
 import time
 from dataclasses import dataclass, field
@@ -92,12 +94,8 @@ class SiteView:
 
     @property
     def default_home(self) -> list[str]:
-        on = {p.id for p in self._b.plugins}
-        if "software" in on:
-            return ["hero", "new_releases", "news", "software", "software_filters"]
-        if "catalog" in on:
-            return ["intro", "catalog_featured", "news"]
-        return ["intro", "news"]
+        from ..plugins.catalog import default_home
+        return default_home(self._b.ws)
 
     @property
     def pages(self) -> list[Page]:
@@ -165,9 +163,10 @@ def by_weight(pages: list[Page]) -> list[Page]:
 
 class Builder:
     def __init__(self, ws, preview: bool = False, out: Optional[Path] = None,
-                 base_url: Optional[str] = None):
+                 base_url: Optional[str] = None, local: bool = False):
         self.ws = ws
         self.preview = preview
+        self.local = local
         self.site_dir = ws.site_dir
         cfg_path = self.site_dir / SITE_FILE
         if not cfg_path.is_file():
@@ -175,7 +174,10 @@ class Builder:
         self.config = SiteConfig.load(cfg_path)
         if base_url:
             self.config.base_url = base_url if base_url.endswith("/") else base_url + "/"
-        self.out = Path(out) if out else (ws.build_dir / "preview" if preview else ws.dist_dir / "site")
+        if local:
+            self.config.base_url = "/"
+        default = ws.build_dir / "preview" if preview else ws.dist_dir / ("site-local" if local else "site")
+        self.out = Path(out) if out else default
         self.theme = theme_dir(self.config.theme, self.site_dir)
         self.plugins = [p for p in ws.plugins()]
         self.warnings: list[str] = []
@@ -201,7 +203,10 @@ class Builder:
     def taxonomies(self) -> dict[str, str]:
         tax = dict(self.config.taxonomies)
         for p in self.plugins:
-            tax.update(p.taxonomies())
+            try:
+                tax.update(p.taxonomies(self.ws))
+            except TypeError:
+                tax.update(p.taxonomies())
         return tax
 
     def listed_pages(self) -> list[Page]:
@@ -321,6 +326,10 @@ class Builder:
                 self.warn(f"two pages share {p.path}: {self.by_path[p.path].source} and {p.source}")
             if p.kind == "page" or p.path not in self.by_path or not self.by_path[p.path].rendered:
                 self.by_path[p.path] = p
+        for plugin in self.plugins:
+            hook = getattr(plugin, "site_ready", None)
+            if hook:
+                hook(self)
 
     # -- rendering Markdown -------------------------------------------------------
 
@@ -414,7 +423,7 @@ class Builder:
         if p.kind == "home":
             names = ["home.html", "list.html"]
         elif p.kind == "section":
-            names = [f"{p.section}/list.html", "list.html"]
+            names = ([f"{p.layout}.html"] if p.layout else []) + [f"{p.section}/list.html", "list.html"]
         elif p.kind == "taxonomy":
             names = [f"{p.taxonomy}/terms.html", "terms.html"]
         elif p.kind == "term":
@@ -469,9 +478,15 @@ class Builder:
         return template.render(page=p, site=self.view)
 
     def feed(self, p: Page) -> str:
-        items = by_date([x for x in (self.listed_pages() if p.kind == "home" else
-                                     (p.regular_pages if p.kind != "taxonomy" else p.pages))
-                         if x.kind == "page" or p.kind == "taxonomy"])
+        if p.kind == "home":
+            source = self.listed_pages()
+        elif p.kind == "section":
+            source = self._recursive(p)
+        elif p.kind == "taxonomy":
+            source = p.pages
+        else:
+            source = p.regular_pages
+        items = by_date([x for x in source if x.kind == "page" or p.kind == "taxonomy"])
         base = self.config.base_url.rstrip("/")
         title = self.config.title if p.kind == "home" else f"{p.term or p.title} on {self.config.title}"
         out = ['<?xml version="1.0" encoding="utf-8" standalone="yes"?>',
@@ -492,6 +507,20 @@ class Builder:
                     "    </item>"]
         out += ["  </channel>", "</rss>"]
         return "\n".join(out) + "\n"
+
+    def _recursive(self, section: Page) -> list[Page]:
+        out, stack, seen = [], [section], set()
+        while stack:
+            s = stack.pop()
+            for x in s.pages:
+                if id(x) in seen:
+                    continue
+                seen.add(id(x))
+                if x.kind == "page":
+                    out.append(x)
+                elif x.kind == "section":
+                    stack.append(x)
+        return out
 
     def sitemap(self) -> str:
         base = self.config.base_url.rstrip("/")
@@ -571,8 +600,52 @@ class Builder:
         if self.config.robots and not self.output_exists("robots.txt"):
             self._write("robots.txt", "User-agent: *\n")
         self.images.finish()
+        if self.local:
+            localize(self.out)
         return Result(out=self.out, pages=count, files=files,
                       seconds=time.monotonic() - start, warnings=list(self.warnings))
+
+
+_ATTR = re.compile(r'(\b(?:href|src|action|poster)=")(/[^"]*)(")')
+_SRCSET = re.compile(r'(\bsrcset=")([^"]*)(")')
+_CSSURL = re.compile(r'(url\(\s*["\']?)(/[^)"\']*)(["\']?\s*\))')
+_REFRESH = re.compile(r'(content="0; url=)(/[^"]*)(")')
+
+
+def _relative(target: str, here: str, out: Path) -> str:
+    """target ("/a/b/") as seen from the folder `here` (relative to out)."""
+    if target.startswith("//"):
+        return target
+    cut = min([i for i in (target.find("#"), target.find("?")) if i >= 0], default=len(target))
+    path, rest = target[:cut], target[cut:]
+    rel = path.lstrip("/")
+    if path.endswith("/") or (out / rel).is_dir():
+        rel = (rel.rstrip("/") + "/index.html").lstrip("/")
+    return os.path.relpath(out / rel, out / here).replace(os.sep, "/") + rest
+
+
+def localize(out: Path) -> None:
+    """Rewrite root-relative links so the site opens straight from disk."""
+    for path in out.rglob("*"):
+        if path.suffix not in (".html", ".css", ".xml") or not path.is_file():
+            continue
+        here = path.parent.relative_to(out).as_posix()
+        text = path.read_text(encoding="utf-8")
+        fix = lambda m: m.group(1) + _relative(m.group(2), here, out) + m.group(3)  # noqa: E731
+
+        def srcset(m):
+            parts = []
+            for entry in m.group(2).split(","):
+                bits = entry.strip().split(" ", 1)
+                if bits and bits[0].startswith("/"):
+                    bits[0] = _relative(bits[0], here, out)
+                parts.append(" ".join(bits))
+            return m.group(1) + ", ".join(parts) + m.group(3)
+        new = _CSSURL.sub(fix, text)
+        if path.suffix == ".html":
+            new = _REFRESH.sub(fix, _SRCSET.sub(srcset, _ATTR.sub(fix, new)))
+        if new != text:
+            path.write_text(new, encoding="utf-8")
 
 
 def build(ws, preview: bool = False, out: Optional[Path] = None) -> Result:

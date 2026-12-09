@@ -456,6 +456,8 @@ class Product:
     extra: dict = field(default_factory=dict)
     body: str = ""
     path: Optional[Path] = None
+    #: "item" for catalog records, "product" for the older format.
+    record_kind: str = "product"
 
     #: Keys read into fields; anything else lands in ``extra``.
     KNOWN = ("format", "mdocket", "kind", "id", "title", "summary", "materials",
@@ -477,9 +479,10 @@ class Product:
     @classmethod
     def _load(cls, path: Path) -> "Product":
         data, body = read_document(path)
-        if data.get("kind") not in (None, "product"):
+        if data.get("kind") not in (None, "product", "item"):
             raise RecordError(f"{path.name}: kind is {data.get('kind')!r}, not 'product'")
         return cls(
+            record_kind=str(data.get("kind") or "product"),
             id=str(data.get("id", "") or path.stem),
             title=str(data.get("title", path.stem.replace("-", " ").title())),
             summary=str(data.get("summary", "")),
@@ -500,7 +503,7 @@ class Product:
     def to_dict(self) -> dict:
         data = {
             "format": FORMAT_VERSION,
-            "kind": "product",
+            "kind": self.record_kind,
             "id": self.id,
             "title": self.title,
             "summary": self.summary,

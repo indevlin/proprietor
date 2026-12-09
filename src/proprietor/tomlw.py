@@ -61,7 +61,8 @@ def dumps(data: dict, _prefix: str = "") -> str:
                 lines.append("")
             if scalars or not v:
                 lines.append(f"[{name}]")
-            lines.append(sub.strip("\n"))
+            if v:
+                lines.append(sub.strip("\n"))
         else:
             for item in v:
                 lines.append("")

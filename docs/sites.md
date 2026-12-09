@@ -24,7 +24,7 @@ tag = "tags"
 
 [params.software]            # free-form, read by templates as site.params
 newReleaseTag = "New Releases"
-filters = [{ taxonomy = "categories", term = "Applications" }]
+filters = [{ taxonomy = "tags", term = "New Releases" }]   # chips after the subcategories
 
 [mounts]                     # files outside the site, for shortcodes
 "policies/edld.md" = "../../../projects/indevlin/EDLD/docs/PRIVACY.md"
@@ -43,7 +43,10 @@ linkTitle, description, date, draft, weight, slug, url, aliases, layout,
 tags, categories, build (render/list: never), sitemap (disable). Other
 files are copied as they are.
 
-Plugins add pages: products under /catalog/, software under /software/.
+Plugins add pages. The catalog adds a page per category at its path
+(/software/, /software/applications/) and a page per item under its
+top-level category (/software/edld/). A site/content/<path>/_index.md at a
+category's URL titles that category's page and gives it text.
 
 ## Templates
 
@@ -52,7 +55,7 @@ Lookup, first found wins, site before theme before plugin:
 | Page | Templates |
 |---|---|
 | home | home.html |
-| section | `<section>/list.html`, list.html |
+| section | `<layout>.html`, `<section>/list.html`, list.html |
 | page | `<section>/<layout>.html`, `<layout>.html`, `<section>/single.html`, single.html |
 | term | `<taxonomy>/taxonomy.html`, taxonomy.html |
 | taxonomy | `<taxonomy>/terms.html`, terms.html |
@@ -68,3 +71,11 @@ humanize, by_date, by_weight, srcset, urlquery. Global: glyph(name).
 Home blocks are `blocks/<name>.html`. Shortcodes are
 `shortcodes/<name>.html` (seeing args, kw, inner, page, site) or Python
 functions a plugin registers.
+
+## Building
+
+```sh
+proprietor -w <workspace> site build           # dist/site/, what publish uploads
+proprietor -w <workspace> site build --local   # dist/site-local/, relative links, open index.html from disk
+proprietor -w <workspace> site serve           # preview with live reload on :1313
+```

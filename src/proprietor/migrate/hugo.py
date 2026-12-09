@@ -8,8 +8,8 @@ What moves where:
     brand CSS (mounted)        -> brand/brand.toml, brand/brand.css
     static/res/fonts.css       -> brand/brand.toml [[fonts.face]]
     static/fonts/              -> brand/fonts/
-    content/software/*.md      -> records/software/ (kind: software)
-    content/catalog/*.md       -> records/products/ (kind: product)
+    content/software/*.md      -> records/catalog/software/ (category Software/<category>)
+    content/catalog/*.md       -> records/catalog/catalog/ (category Catalog/<category>)
     content/** (the rest)      -> site/content/
     static/** (the rest)       -> site/static/
     layouts/partials/custom_{head,foot}.html
@@ -157,9 +157,7 @@ def migrate(src: Path, dest: Path, name: str, kind: str = "business",
 
     # -- workspace -------------------------------------------------------------
     plugins = ["brand", "site"]
-    if (content / "software").is_dir():
-        plugins.append("software")
-    if (content / "catalog").is_dir():
+    if (content / "software").is_dir() or (content / "catalog").is_dir():
         plugins.append("catalog")
     if kind == "business" and (content / "catalog").is_dir():
         plugins.append("documents")
@@ -290,6 +288,10 @@ def migrate(src: Path, dest: Path, name: str, kind: str = "business",
                 moved["pages"] += 1
     report.append(f"  content: {moved['pages']} files to site/content, {moved['software']} software records, "
                   f"{moved['products']} product records")
+    if moved["software"] or moved["products"]:
+        ws.save()
+        from ..plugins.catalog.migrate import migrate as catalog_migrate
+        report += catalog_migrate(ws)
 
     # -- static ---------------------------------------------------------------------------
     static = src / "static"

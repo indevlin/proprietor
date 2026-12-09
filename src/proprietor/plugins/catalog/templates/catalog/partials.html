@@ -1,3 +1,6 @@
+{#- Macros for made-to-order and general items. Import with
+    {% import "catalog/partials.html" as c %}. -#}
+
 {% macro price(p, site) -%}
 {%- if (site.params.catalog or {}).showPrices is not sameas false -%}
 {%- set l = p.params.listing or {} -%}
@@ -12,7 +15,7 @@
 {%- set mto = (site.params.catalog or {}).madeToOrderLabel or "Made to order" -%}
 {%- if l.sold_out %}<span class="availability availability-out">Sold out</span>
 {%- elif l.stock %}<span class="availability availability-stock">{{ l.stock }} in stock</span>
-{%- else %}<span class="availability availability-order">{{ mto }}{% if l.lead_time %} &middot; {{ l.lead_time }}{% endif %}</span>{% endif -%}
+{%- elif site.catalog_kind(p) == "made-to-order" %}<span class="availability availability-order">{{ mto }}{% if l.lead_time %} &middot; {{ l.lead_time }}{% endif %}</span>{% endif -%}
 {%- endmacro %}
 
 {% macro card(p, site) -%}

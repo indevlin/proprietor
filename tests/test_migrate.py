@@ -25,9 +25,9 @@ def test_migrate_minimal_site(tmp_path):
         "---\ntitle: A\nsoftware:\n  platforms: [Linux]\n---\nText\n", encoding="utf-8")
     report = migrate(src, tmp_path / "ws", name="X Co")
     ws = Workspace.open(tmp_path / "ws")
-    assert ws.profile.email == "a@b.c" and "software" in ws.profile.plugins
-    rec = (ws.records("software") / "a.md").read_text()
-    assert rec.startswith("---\nformat: 1\nkind: software\n") and 'platforms: ["Linux"]' in rec
+    assert ws.profile.email == "a@b.c" and "catalog" in ws.profile.plugins
+    rec = (ws.records("catalog") / "software" / "a.md").read_text()
+    assert rec.startswith("---\nformat: 1\nkind: item\ncategory: Software\n") and "platforms: [Linux]" in rec
     out = Builder(ws).build().out
     assert (out / "software" / "a" / "index.html").is_file()
     assert "--color4: #036" in (out / "res" / "brand.css").read_text()

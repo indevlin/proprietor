@@ -6,8 +6,9 @@ hook is optional:
 | Hook | Returns |
 |---|---|
 | `initialise(ws)` | creates the folders and files a new workspace needs |
-| `taxonomies()` | `{singular: plural}` added to the site |
+| `taxonomies(ws)` | `{singular: plural}` added to the site |
 | `site_pages(ws, builder)` | extra `Page`s |
+| `site_ready(builder)` | after pages are collected and linked, before rendering |
 | `site_helpers(builder)` | functions templates call as `site.<name>()` |
 | `site_css(ws, builder)` | stylesheet URLs added after brand.css |
 | `write_assets(ws, builder)` | files written into the site output |

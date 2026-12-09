@@ -49,7 +49,7 @@ class DocumentsPlugin(Plugin):
     requires = ("brand",)
 
     def initialise(self, ws) -> None:
-        for kind in ("customers", "orders", "products"):
+        for kind in ("customers", "orders"):
             ws.records(kind).mkdir(parents=True, exist_ok=True)
         ws.documents_dir.mkdir(parents=True, exist_ok=True)
 

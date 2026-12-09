@@ -24,7 +24,7 @@ from ..identity import PLUGIN_GROUP
 #: Bumped when the Plugin interface changes incompatibly.
 API_VERSION = 1
 
-BUILTIN = ("brand", "site", "catalog", "software", "documents")
+BUILTIN = ("brand", "site", "catalog", "documents")
 
 
 @dataclass
@@ -73,13 +73,16 @@ class Plugin:
     def initialise(self, ws) -> None:
         """Create what a new workspace needs for this plugin."""
 
-    def taxonomies(self) -> dict[str, str]:
+    def taxonomies(self, ws=None) -> dict[str, str]:
         """Extra site taxonomies, singular -> plural."""
         return {}
 
     def site_pages(self, ws, site) -> list:
         """Pages this plugin adds to the site (list of content.Page)."""
         return []
+
+    def site_ready(self, builder) -> None:
+        """After every page is collected and linked, before rendering."""
 
     def home_blocks(self) -> list[HomeBlock]:
         return []

@@ -94,12 +94,8 @@ class SiteSettingsPanel(QWidget):
         outer.addLayout(hbox(self.status, None))
 
     def _default_home(self) -> list[str]:
-        on = {p.id for p in self.ws.plugins()}
-        if "software" in on:
-            return ["hero", "new_releases", "news", "software", "software_filters"]
-        if "catalog" in on:
-            return ["intro", "catalog_featured", "news"]
-        return ["intro", "news"]
+        from ..plugins.catalog import default_home
+        return default_home(self.ws)
 
     def _menu_row(self, name: str, url: str) -> None:
         r = self.menu.rowCount()

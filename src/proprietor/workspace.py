@@ -7,7 +7,7 @@ it sits at a fixed place, so every business looks the same:
     brand/             brand.toml, logo/, fonts/ (see plugins/brand)
     records/
       customers/       one file per customer
-      products/        recipes; published to the site's catalog
+      catalog/         catalog items (catalog.toml beside it lists the categories)
       software/        software titles; published to the site
       orders/          one file per sale
     site/              site.toml, content/, static/, templates/
@@ -118,7 +118,8 @@ class Profile:
             website=str(biz.get("website", "")),
             currency_symbol=str(biz.get("currency_symbol", biz.get("currencySymbol", "$"))),
             social={str(k): str(v) for k, v in data.get("social", {}).items() if v},
-            plugins=[str(p) for p in plugins.get("enabled", [])],
+            plugins=list(dict.fromkeys("catalog" if str(p) == "software" else str(p)
+                                       for p in plugins.get("enabled", []))),
             tax_rate=to_decimal(tax["rate"]) if tax.get("rate") is not None else None,
             tax_jurisdiction=str(tax.get("jurisdiction", "")),
             payment_provider=str(pay.get("provider", "")),
@@ -174,7 +175,7 @@ class Workspace:
         return self.root / "records"
 
     def records(self, kind: str) -> Path:
-        """records/customers, records/products, records/software, records/orders."""
+        """records/customers, records/catalog, records/orders."""
         return self.records_dir / kind
 
     @property
@@ -252,8 +253,17 @@ class Workspace:
             raise WorkspaceError(f"{root} is already a workspace")
         if plugins is None:
             plugins = ["brand", "site"] if kind == "personal" else ["brand", "site", "catalog", "documents"]
-        ws = cls(root=root, profile=Profile(name=name, kind=kind, plugins=list(plugins)))
+        wants = list(plugins)
+        enabled = list(dict.fromkeys("catalog" if p == "software" else p for p in wants))
+        ws = cls(root=root, profile=Profile(name=name, kind=kind, plugins=enabled))
         ws.save()
+        if "software" in wants:
+            from .plugins.catalog.model import Categories
+            cats = Categories.load(ws)
+            cats.ensure("Software", "software")
+            if "catalog" in wants:
+                cats.ensure("Catalog", "made-to-order")
+            cats.save()
         for p in ws.plugins():
             p.initialise(ws)
         return ws

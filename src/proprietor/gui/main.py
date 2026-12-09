@@ -149,10 +149,8 @@ class Dashboard(QWidget):
         if ws.enabled("site"):
             quick += [("Write a news post", "newspaper", lambda: window.go("news", "new")),
                       ("Edit a page", "file-text", lambda: window.go("pages"))]
-        if ws.enabled("software"):
-            quick.append(("Add software", "app", lambda: window.go("software", "new")))
         if ws.enabled("catalog"):
-            quick.append(("Add a product", "store", lambda: window.go("products", "new")))
+            quick.append(("Add to the catalog", "store", lambda: window.go("catalog", "new")))
         if ws.enabled("documents"):
             quick.append(("Start an order", "receipt", lambda: window.go("orders", "new")))
         for text, glyph, fn in quick:

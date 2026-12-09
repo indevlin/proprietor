@@ -1,7 +1,7 @@
 # Proprietor
 
 Small-business management for people who run one (or several): the
-website, the products and software you sell, customers and orders, the
+website, a catalog of what you make, sell or publish, customers and orders, the
 quotes, invoices and receipts, and the brand that ties them together. A
 desktop app first, with a command line beside it.
 
@@ -40,7 +40,7 @@ A business (or a personal brand) is a folder with a `business.toml`:
 ```
 business.toml   name, contact details, which features are on
 brand/          brand.toml -> brand.css; logo/, fonts/
-records/        customers/ products/ software/ orders/
+records/        catalog.toml (categories), catalog/, customers/, orders/
 site/           site.toml, content/, static/, templates/
 documents/      generated PDFs, by year
 build/ dist/    made by the app; dist/site is the finished website
@@ -54,8 +54,7 @@ Formats: docs/workspace.md.
 |---|---|
 | brand | colours, fonts and logos; writes brand.css for the site, documents and the brand's own logo tools |
 | site | pages and news; builds, previews and publishes the website |
-| catalog | products with recipes and prices, listed on the site from their records |
-| software | software titles, each with a page, platforms and status badges |
+| catalog | items in a tree of categories, each top-level category of a kind (software, made to order, general); a page for every item and category |
 | documents | customers, orders, and quote/invoice/receipt/worksheet PDFs |
 
 A business turns on what it needs (Features page, or `[plugins] enabled`
@@ -63,6 +62,11 @@ in business.toml). More can be added as Python packages registering under
 the `proprietor.plugins` entry point group: docs/plugins.md.
 
 ## The website
+
+`proprietor -w <workspace> site build` writes the finished site to
+`dist/site/`; `site build --local` writes a copy with relative links to
+`dist/site-local/`, to open from disk without a server.
+
 
 Proprietor builds static sites itself:
 

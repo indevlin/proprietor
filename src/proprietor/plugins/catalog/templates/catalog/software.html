@@ -1,7 +1,7 @@
-{#- A software title. Every field shown is named here, so a key added to a
+{#- A software item. Every field shown is named here, so a key added to a
     record cannot appear on the site by simply existing. -#}
 {% extends "base.html" %}
-{% import "software/partials.html" as sw %}
+{% import "catalog/software_partials.html" as sw %}
 {% block main %}
 {% set s = page.params.software or {} %}
 <div class="container">
@@ -58,12 +58,12 @@
   {% if s.related %}
   <h2 class="catalog-group">Works with</h2>
   <div class="sw-grid">
-    {% for r in s.related %}{% set rp = site.get_page("software/" ~ r) %}{% if rp %}{{ sw.card(rp, site) }}{% endif %}{% endfor %}
+    {% for r in s.related %}{% set rp = site.catalog_item(r) %}{% if rp %}{{ sw.card(rp, site) }}{% endif %}{% endfor %}
   </div>
   {% endif %}
 
   <div class="sw-terms">
-    {% for taxonomy in ["categories", "tags", "platforms"] %}{% include "partials/terms.html" %}{% endfor %}
+    {% for taxonomy in ["tags", "platforms"] %}{% include "partials/terms.html" %}{% endfor %}
   </div>
 </div>
 {% endblock %}

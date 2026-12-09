@@ -86,11 +86,20 @@ Logo tools a brand keeps in brand/tools/ read brand.css.
 
 Markdown files with front matter; `format` and `kind` say what they are.
 
-- `records/products/<id>.md` — kind product: title, summary, tags, `listing`
-  (what the website shows: price, price_from, price_note, category, blurb,
-  stock, sold_out, lead_time, dimensions, finish, weight, shipping, sku,
-  images, featured, order_url), `materials` and `lines` (the recipe; never
-  published), `draft`.
-- `records/software/**.md` — kind software: see the software plugin's
-  module docstring.
+- `records/catalog.toml` — the categories, one table per path, in order:
+  `[categories."Software"]` with `kind` (software | made-to-order |
+  general, top level only, inherited below), and optional `slug`,
+  `description`, `weight`, `aliases`, `image`.
+- `records/catalog/**.md` — kind item: `title`, `linkTitle`, `category`
+  ("Software/Applications"), optional `type` (overrides the category's
+  kind), `description`, `tags`, `draft`, then the fields of its kind:
+  software — `platforms`, `software` (tagline, url, url_label, links, icon,
+  hero, images, version, license, requires, privacy, price, related),
+  `sale`; made-to-order and general — `listing` (price, price_from,
+  price_note, sku, stock, sold_out, lead_time, dimensions, finish, weight,
+  shipping, images, featured, order_url), and for made-to-order `materials`
+  and `lines` (the recipe; never published). An item's URL is its top-level
+  category's URL plus its path below `records/catalog/<top-level slug>/`.
+  `catalog migrate` moves the older records/software and records/products
+  here.
 - `records/customers/<id>.md`, `records/orders/<id>.md` — see records/models.py.

@@ -89,6 +89,8 @@ class SitePlugin(Plugin):
         p.add_argument("action", choices=["build", "serve", "publish", "check"])
         p.add_argument("--port", type=int, default=1313)
         p.add_argument("--dry-run", action="store_true", help="publish: show what would change")
+        p.add_argument("--local", action="store_true",
+                       help="build: relative links, into dist/site-local/, to open from disk")
         p.set_defaults(func=_cli)
         n = sub.add_parser("new", help="create a page or news post")
         n.add_argument("what", choices=["page", "post"])
@@ -168,10 +170,12 @@ def publish(ws, dry_run: bool = False, log=print) -> int:
 def _cli(args, ws) -> int:
     from ...site.build import Builder
     if args.action == "build":
-        r = Builder(ws).build()
+        r = Builder(ws, local=args.local).build()
         for w in r.warnings:
             print(f"  ! {w}")
         print(f"built {r.pages} pages, {r.files} files in {r.seconds:.2f}s -> {r.out}")
+        if args.local:
+            print(f"open {r.out / 'index.html'}")
         return 0
     if args.action == "check":
         issues = SitePlugin().checks(ws)
