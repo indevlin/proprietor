@@ -12,6 +12,7 @@ syncs between machines.
 ## Running
 
 ```sh
+git submodule update --init           # the website engine, vendor/pressroom
 pip install -r requirements.txt
 python run.py                         # the app
 python run.py --help                  # the command line
@@ -68,20 +69,15 @@ the `proprietor.plugins` entry point group: docs/plugins.md.
 `dist/site-local/`, to open from disk without a server.
 
 
-Proprietor builds static sites itself:
+Sites are built by Pressroom, a submodule in `vendor/pressroom`: Markdown,
+shortcodes, taxonomies, feeds, responsive images, themes, a live preview and
+scheduled publishing. Plugins add catalog pages, brand styles and home page
+blocks to it.
 
-- Markdown with smart quotes, tables, footnotes, heading anchors and raw HTML
-- shortcodes in `{{< name >}}` form: `shot`, `shots`, `business`, `glyph`, `policy`
-- categories, tags and plugin taxonomies (platforms), each with term pages and feeds
-- RSS feeds, sitemap.xml, robots.txt, a 404 page, redirects from `aliases`
-- WebP copies of large images at 480/960/1440 px, used through `srcset`
-- a preview server that rebuilds on save and reloads the browser
-- publishing with rsync to the `[deploy] target` in site.toml
-
-Themes are Jinja templates (`themes/<name>/templates`); a site overrides
-any of them in `site/templates/`, and adds to the page head and footer
-with `partials/head_extra.html` and `partials/foot_extra.html`. Home pages
-are made of blocks chosen in site.toml (`home = [...]`). docs/sites.md.
+A site overrides any theme template in `site/templates/`, and adds to the page
+head and footer with `partials/head_extra.html` and `partials/foot_extra.html`.
+Home pages are made of blocks chosen in site.toml (`home = [...]`).
+docs/sites.md, and vendor/pressroom/docs/ for the engine.
 
 ```sh
 proprietor -w ~/business/INDEVLIN site serve      # preview at http://127.0.0.1:1313/
@@ -91,9 +87,8 @@ proprietor migrate-hugo ~/old/hugo-site ~/business/NEW --name "New Co"
 
 ## Icons
 
-Interface and site icons come from the glyphs set, vendored into
-`src/proprietor/assets/glyphs/` by `scripts/vendor-glyphs.sh`. In templates:
-`{{ glyph('mail') }}`; in pages: `{{< glyph "mail" >}}`.
+Interface and site icons come from the glyphs set inside the engine. In
+templates: `{{ glyph('mail') }}`; in pages: `{{< glyph "mail" >}}`.
 
 ## Renaming
 

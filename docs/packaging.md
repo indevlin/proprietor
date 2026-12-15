@@ -22,3 +22,7 @@ builds small.
 
 On Linux the tarball holds the executable, a .desktop file, the icon and
 install.sh (installs into ~/.local).
+
+The website engine is the submodule vendor/pressroom; run `git submodule update
+--init` before building. Its templates, themes and icons go into the executable
+under pressroom/.

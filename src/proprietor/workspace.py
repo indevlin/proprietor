@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Optional
 
 from .records.money import to_decimal
-from .tomlw import dumps
+from pressroom.tomlw import dumps
 
 WORKSPACE_FILE = "business.toml"
 
@@ -193,6 +193,10 @@ class Workspace:
     @property
     def dist_dir(self) -> Path:
         return self.root / "dist"
+
+    def watch_paths(self) -> list[Path]:
+        """What the preview rebuilds for."""
+        return [self.site_dir, self.records_dir, self.brand_dir, self.config_path]
 
     def resolve(self, value: str) -> Path:
         path = Path(value).expanduser()

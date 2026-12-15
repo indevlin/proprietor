@@ -335,7 +335,7 @@ class MarkdownEditor(QWidget):
         self.edit.setFocus()
 
     def _render(self) -> None:
-        from ..site.markdown import render
+        from pressroom.markdown import render
         text = re.sub(r'\{\{<\s*shot\s+src="([^"]+)"(?:\s+caption="([^"]*)")?[^>]*>\}\}',
                       lambda m: f'<p><img src="{(self.static_dir / m.group(1).lstrip("/")).as_uri() if self.static_dir else m.group(1)}" width="420"><br><i>{m.group(2) or ""}</i></p>',
                       self.text())

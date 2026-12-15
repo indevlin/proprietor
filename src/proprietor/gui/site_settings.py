@@ -6,8 +6,8 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem,
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QHeaderView, QAbstractItemView)
 
-from ..site.build import available_themes
-from ..site.config import SITE_FILE, MenuItem, SiteConfig
+from pressroom.build import available_themes
+from pressroom.config import SITE_FILE, MenuItem, SiteConfig
 from .widgets import Field, Header, button, card, hbox, label, scroll, warn
 
 

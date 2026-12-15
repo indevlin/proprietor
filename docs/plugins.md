@@ -1,7 +1,7 @@
 # Plugins
 
 A plugin is a `Plugin` subclass (src/proprietor/plugins/__init__.py). Every
-hook is optional:
+hook is optional; the website ones come from the engine's `SitePlugin`:
 
 | Hook | Returns |
 |---|---|
@@ -12,6 +12,7 @@ hook is optional:
 | `site_helpers(builder)` | functions templates call as `site.<name>()` |
 | `site_css(ws, builder)` | stylesheet URLs added after brand.css |
 | `write_assets(ws, builder)` | files written into the site output |
+| `default_home(ws)` | home page blocks used until site.toml lists its own |
 | `home_blocks()` | `HomeBlock`s offered on the Website page |
 | `shortcodes()` | `{name: function(call, builder) -> html}` |
 | `template_dir()` / `static_dir()` | default: `templates/` and `static/` beside the module |

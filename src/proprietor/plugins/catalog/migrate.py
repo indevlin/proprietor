@@ -19,8 +19,8 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from ...docfile import DocFile
-from ...site.content import urlize
+from pressroom.docfile import DocFile
+from pressroom.content import urlize
 from .model import Categories, join, split
 
 SOFTWARE = "Software"
@@ -29,7 +29,7 @@ GOODS = "Catalog"
 
 def _category_order(ws) -> list[str]:
     """Software categories in the order site.toml's filters list them."""
-    from ...site.config import SITE_FILE, SiteConfig
+    from pressroom.config import SITE_FILE, SiteConfig
     path = ws.site_dir / SITE_FILE
     if not path.is_file():
         return []
@@ -157,7 +157,7 @@ def migrate(ws, dry_run: bool = False) -> list[str]:
     ws.save()
     report.append("  business.toml: features " + ", ".join(ws.profile.plugins))
 
-    from ...site.config import SITE_FILE, SiteConfig
+    from pressroom.config import SITE_FILE, SiteConfig
     sp = ws.site_dir / SITE_FILE
     if sp.is_file():
         cfg = SiteConfig.load(sp)

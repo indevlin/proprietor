@@ -11,7 +11,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import (QCheckBox, QDateEdit, QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem,
                                QSplitter, QVBoxLayout, QWidget)
 
-from ..docfile import DocFile
+from pressroom.docfile import DocFile
 from .widgets import ChipEditor, Field, Header, MarkdownEditor, button, confirm, hbox, label
 
 

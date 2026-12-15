@@ -164,7 +164,7 @@ class Dashboard(QWidget):
             sl = QVBoxLayout(site)
             sl.setContentsMargins(18, 14, 18, 16)
             sl.addWidget(label("Your website", "section"))
-            from ..site.config import SiteConfig
+            from pressroom.config import SiteConfig
             try:
                 cfg = SiteConfig.load(ws.site_dir / "site.toml")
                 addr = cfg.base_url
@@ -446,7 +446,7 @@ class MainWindow(QMainWindow):
     def preview(self) -> None:
         if self.ws is None:
             return
-        from ..site.server import Preview
+        from pressroom.preview import Preview
         if self.preview_server is None:
             def built(result, error):
                 text = f"Preview: {('could not build — ' + str(error)) if error else 'up to date'}"

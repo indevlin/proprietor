@@ -3,50 +3,11 @@
 from __future__ import annotations
 
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
+from pressroom.deploy import publish
+
 from .. import HomeBlock, Panel, Plugin
-
-
-def policy_shortcode(call, builder) -> str:
-    """{{< policy "name" ["https://repo/blob/main/docs/"] >}}
-
-    Prints a document kept outside the site, word for word: site.toml
-    [mounts] maps "policies/<name>.md" to the file (a product's PRIVACY.md
-    in its own repository). The file's "# Title" line is left out, since
-    the page prints its own title. A second argument resolves relative
-    links in the document against that URL.
-    """
-    name = call.get(0)
-    key = f"policies/{name}.md"
-    rel = builder.config.mounts.get(key)
-    if not rel:
-        raise ValueError(f"no [mounts] entry for {key!r} in site.toml")
-    path = (builder.site_dir / rel).resolve() if not Path(rel).expanduser().is_absolute() else Path(rel).expanduser()
-    if not path.is_file():
-        raise FileNotFoundError(f"{key} -> {path} not found")
-    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    lines = text.split("\n")
-    if lines and lines[0].startswith("# "):
-        title = lines[0][2:].strip()
-        if call.page is not None and title != call.page.title:
-            builder.warn(f"policy {name!r}: page title {call.page.title!r} differs from the policy's own {title!r}")
-        lines = lines[1:]
-    body = "\n".join(lines)
-    prose = re.sub(r"`[^`]*`|\]\([^)]*\)", "", body)
-    straight = len(re.findall(r"['\"]", prose))
-    if straight:
-        builder.warn(f"policy {name!r}: {straight} straight quote(s); use ’ “ ” so the page reads as the repository does")
-    rel_link = re.compile(r"\]\(([^):/#][^):]*)\)")
-    base = call.get(1)
-    if base:
-        body = rel_link.sub(lambda m: f"]({base}{m.group(1)})", body)
-    elif rel_link.search(body):
-        builder.warn(f"policy {name!r}: relative links would 404; pass the repository URL as a second argument")
-    from ...site import markdown as md
-    return md.render(body, builder.md)
 
 
 class SitePlugin(Plugin):
@@ -57,7 +18,7 @@ class SitePlugin(Plugin):
     requires = ("brand",)
 
     def initialise(self, ws) -> None:
-        from ...site.config import SITE_FILE, MenuItem, SiteConfig
+        from pressroom.config import SITE_FILE, MenuItem, SiteConfig
         site = ws.site_dir
         (site / "content" / "news").mkdir(parents=True, exist_ok=True)
         (site / "static" / "images").mkdir(parents=True, exist_ok=True)
@@ -80,9 +41,6 @@ class SitePlugin(Plugin):
                 HomeBlock("news", "Latest news", "The three newest news posts."),
                 HomeBlock("news_summaries", "News with summaries", "The two newest posts with an excerpt."),
                 HomeBlock("recent", "Recent pages", "The five newest pages anywhere on the site.")]
-
-    def shortcodes(self):
-        return {"policy": policy_shortcode}
 
     def add_cli(self, sub) -> None:
         p = sub.add_parser("site", help="build, preview or publish the website")
@@ -114,7 +72,7 @@ class SitePlugin(Plugin):
                 Panel("website", "Website", "globe", settings, order=70)]
 
     def checks(self, ws) -> list[str]:
-        from ...site.build import Builder
+        from pressroom.build import Builder
         try:
             b = Builder(ws, preview=True, out=ws.build_dir / "check")
             r = b.build()
@@ -125,7 +83,7 @@ class SitePlugin(Plugin):
 
 def new_content(ws, what: str, title: str) -> Path:
     import datetime as dt
-    from ...site.content import urlize
+    from pressroom.content import urlize
     slug = urlize(re.sub(r"[^\w\s-]", "", title)) or "untitled"
     folder = ws.site_dir / "content" / ("news" if what == "post" else "")
     folder.mkdir(parents=True, exist_ok=True)
@@ -142,33 +100,8 @@ def new_content(ws, what: str, title: str) -> Path:
     return path
 
 
-def publish(ws, dry_run: bool = False, log=print) -> int:
-    from ...site.build import Builder
-    from ...site.config import SiteConfig
-    cfg = SiteConfig.load(ws.site_dir / "site.toml")
-    target = cfg.deploy.get("target")
-    if not target:
-        log("Nothing to publish to: set [deploy] target in site.toml (user@host:/path/).")
-        return 1
-    result = Builder(ws).build()
-    for w in result.warnings:
-        log(f"  ! {w}")
-    rsync = shutil.which("rsync")
-    if not rsync:
-        log("rsync is not installed; the finished site is in " + str(result.out))
-        return 1
-    cmd = [rsync, *cfg.deploy.get("options", ["-az", "--delete"])]
-    if cfg.deploy.get("chown"):
-        cmd.append(f"--chown={cfg.deploy['chown']}")
-    if dry_run:
-        cmd += ["--dry-run", "--itemize-changes"]
-    cmd += [str(result.out) + "/", target]
-    log(" ".join(cmd))
-    return subprocess.call(cmd)
-
-
 def _cli(args, ws) -> int:
-    from ...site.build import Builder
+    from pressroom.build import Builder
     if args.action == "build":
         r = Builder(ws, local=args.local).build()
         for w in r.warnings:
@@ -183,7 +116,7 @@ def _cli(args, ws) -> int:
             print(f"  ! {i}")
         return 1 if issues else 0
     if args.action == "serve":
-        from ...site.server import serve
+        from pressroom.preview import serve
         serve(ws, port=args.port)
         return 0
     return publish(ws, dry_run=args.dry_run)

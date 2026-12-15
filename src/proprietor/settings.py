@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .paths import settings_path
-from .tomlw import dumps
+from pressroom.tomlw import dumps
 
 
 @dataclass

@@ -1,0 +1,4 @@
+[submodule "vendor/pressroom"]
+	path = vendor/pressroom
+	url = git@git.indevlin.com:indevlin/pressroom.git
+	branch = main

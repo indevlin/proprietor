@@ -24,11 +24,11 @@ dependencies = [
 proprietor = "proprietor.app:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src", "vendor/pressroom/src"]
 
 [tool.setuptools.package-data]
-"proprietor" = ["assets/**/*", "themes/**/*", "plugins/**/templates/**/*", "plugins/**/static/**/*",
-                "plugins/documents/doc_templates/*"]
+"proprietor" = ["plugins/**/templates/**/*", "plugins/**/static/**/*", "plugins/documents/doc_templates/*"]
+"pressroom" = ["assets/**/*", "themes/**/*", "host/*"]
 
 [tool.setuptools.dynamic]
 version = { file = "version" }

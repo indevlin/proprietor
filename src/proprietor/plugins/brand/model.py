@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from ...tomlw import dumps
+from pressroom.tomlw import dumps
 
 BRAND_FILE = "brand.toml"
 

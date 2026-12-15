@@ -2,7 +2,7 @@ from pathlib import Path
 
 from proprietor.plugins.catalog.migrate import migrate
 from proprietor.plugins.catalog.model import Categories, items
-from proprietor.site.build import Builder
+from pressroom.build import Builder
 from proprietor.workspace import Workspace
 
 
@@ -22,7 +22,7 @@ def legacy(tmp_path: Path) -> Workspace:
                                  "materials: {pine: {model: unit, unit: each, cost: 12, label: Pine}}\nlines: []\n---\n",
                                  encoding="utf-8")
     (pr / "idea.md").write_text("---\nformat: 1\nkind: product\nid: idea\ntitle: Idea\n---\n", encoding="utf-8")
-    from proprietor.site.config import SiteConfig
+    from pressroom.config import SiteConfig
     cfg = SiteConfig.load(ws.site_dir / "site.toml")
     cfg.params["software"] = {"filters": [{"taxonomy": "categories", "term": "Applications"},
                                           {"taxonomy": "categories", "term": "Games"},

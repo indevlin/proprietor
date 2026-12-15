@@ -36,9 +36,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from ...docfile import DocFile
-from ...site.content import urlize
-from ...tomlw import dumps
+from pressroom.docfile import DocFile
+from pressroom.content import urlize
+from pressroom.tomlw import dumps
 
 KINDS = {"software": "Software", "made-to-order": "Made to order", "general": "General"}
 DEFAULT_KIND = "general"

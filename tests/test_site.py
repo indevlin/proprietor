@@ -1,8 +1,8 @@
 from pathlib import Path
 
 from proprietor.plugins.brand.model import contrast, from_css
-from proprietor.site.build import Builder
-from proprietor.site.shortcodes import parse_args
+from pressroom.build import Builder
+from pressroom.shortcodes import parse_args
 from proprietor.workspace import Workspace
 
 

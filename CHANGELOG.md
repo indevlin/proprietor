@@ -1,10 +1,17 @@
 # Proprietor CHANGELOG
 
-Last updated: 20261209
+Last updated: 20261215
 
 ---
 
 ## Unreleased
+
+### Changed: the website engine is a submodule
+- The site generator, its themes, the icon set and the TOML and front matter helpers moved to Pressroom, at `vendor/pressroom`. Run `git submodule update --init` after pulling.
+- Sites build as before. The generator tag now names Pressroom, and links in feeds are absolute.
+- A `date` in the future now holds a page back until then; `publish` and `expire` set times exactly.
+- `[deploy] host` publishes on a schedule; `target` still copies the site to a folder.
+- Plugins write site files with `builder.write(path, data)`, and can supply `default_home(ws)`.
 
 ### Added: Proprietor
 - Desktop app (PySide6): businesses side by side, a Home page with quick actions and checks, editors for pages, news, the catalog, customers, orders and business details, brand colours with a live sample and contrast checks, website settings with menu and home-page layout, and a Features page to turn plugins on and off.

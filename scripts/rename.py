@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEXT_SUFFIXES = {".py", ".toml", ".md", ".sh", ".ps1", ".spec", ".in", ".txt", ".cfg", ".yml", ".yaml"}
-SKIP = {".git", "build", "dist", ".venv", "__pycache__"}
+SKIP = {".git", "build", "dist", ".venv", "__pycache__", "vendor"}
 
 
 def current() -> tuple[str, str]:

@@ -21,6 +21,7 @@ APP_NAME = NAME
 BUNDLE_ID = APP_ID
 VERSION = (ROOT / "version").read_text().strip()
 PACKAGE = ROOT / "src" / SLUG
+ENGINE = ROOT / "vendor" / "pressroom"
 
 
 def _optional(path: Path, target: str) -> list[tuple[str, str]]:
@@ -34,9 +35,11 @@ def data_files() -> list[tuple[str, str]]:
     items += _optional(ROOT / "THIRD-PARTY-NOTICES.md", ".")
     items += _optional(ROOT / "licenses", "licenses")
     # Templates, themes, icons: everything under the package that is not code.
-    for path in PACKAGE.rglob("*"):
-        if path.is_file() and path.suffix not in (".py", ".pyc") and "__pycache__" not in path.parts:
-            items.append((str(path), str(Path(SLUG) / path.parent.relative_to(PACKAGE))))
+    for package in (PACKAGE, ENGINE / "src" / "pressroom"):
+        for path in package.rglob("*"):
+            if path.is_file() and path.suffix not in (".py", ".pyc") and "__pycache__" not in path.parts:
+                items.append((str(path), str(Path(package.name) / path.parent.relative_to(package))))
+    items += _optional(ENGINE / "version", "pressroom")
     items += collect_data_files("weasyprint")
     return items
 
@@ -50,12 +53,13 @@ QT_EXCLUDES = [f"PySide6.{m}" for m in (
     "QtWebChannel", "QtWebEngineCore", "QtWebEngineQuick", "QtWebEngineWidgets", "QtWebSockets", "QtPdf",
     "QtPdfWidgets")]
 
-EXCLUDES = QT_EXCLUDES + ["IPython", "matplotlib", "numpy", "pandas", "pytest", "scipy", "tkinter", "playwright"]
+EXCLUDES = QT_EXCLUDES + ["IPython", "matplotlib", "numpy", "pandas", "pytest", "scipy", "tkinter", "playwright", "textual"]
 
 
 def hidden_imports() -> list[str]:
     # Plugins and panels are imported by name at run time.
-    return collect_submodules(SLUG) + collect_submodules("weasyprint") + [
+    engine = [m for m in collect_submodules("pressroom") if not m.startswith("pressroom.admin")]
+    return collect_submodules(SLUG) + engine + collect_submodules("weasyprint") + [
         "mdit_py_plugins.anchors", "mdit_py_plugins.deflist", "mdit_py_plugins.footnote",
         "mdit_py_plugins.attrs", "PySide6.QtSvg"]
 
@@ -72,7 +76,7 @@ def launcher() -> Path:
 def analysis_kwargs() -> dict:
     return {
         "scripts": [str(launcher())],
-        "pathex": [str(ROOT / "src")],
+        "pathex": [str(ROOT / "src"), str(ENGINE / "src")],
         "binaries": [],
         "datas": data_files(),
         "hiddenimports": hidden_imports(),

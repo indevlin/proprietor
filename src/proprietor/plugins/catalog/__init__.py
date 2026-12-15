@@ -21,7 +21,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from .. import HomeBlock, Panel, Plugin
-from ...site.content import Page
+from pressroom.content import Page
 from .model import KINDS, Categories, Item, items, products  # noqa: F401
 
 LISTING_KEYS = ("featured", "sku", "blurb", "price", "price_from", "price_note",
@@ -102,6 +102,9 @@ class CatalogPlugin(Plugin):
     glyph = "store"
     requires = ("site",)
 
+    def default_home(self, host) -> list[str]:
+        return default_home(host)
+
     def initialise(self, ws) -> None:
         ws.records("catalog").mkdir(parents=True, exist_ok=True)
         cats = Categories.load(ws)
@@ -136,7 +139,7 @@ class CatalogPlugin(Plugin):
 
     def site_ready(self, builder) -> None:
         """Category pages own their items: breadcrumbs and lists follow the tree."""
-        from ...site.build import by_weight
+        from pressroom.build import by_weight
         cats: Categories = getattr(builder, "_catalog", None) or Categories.load(builder.ws)
         sections = {}
         for c in cats.all():
@@ -170,13 +173,13 @@ class CatalogPlugin(Plugin):
     def write_assets(self, ws, builder) -> None:
         if self.has_software(ws):
             src = self.folder() / "static" / "res" / "software.css"
-            builder._write("res/software.css", src.read_text(encoding="utf-8"))
+            builder.write("res/software.css", src.read_text(encoding="utf-8"))
 
     def site_css(self, ws, site) -> list[str]:
         return ["/res/software.css"] if self.has_software(ws) else []
 
     def site_helpers(self, builder) -> dict:
-        from ...site.build import by_date, by_weight
+        from pressroom.build import by_date, by_weight
 
         def cats() -> Categories:
             c = getattr(builder, "_catalog", None)

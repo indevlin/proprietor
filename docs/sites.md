@@ -1,5 +1,9 @@
 # Websites
 
+Sites are built by the engine in vendor/pressroom; its docs/sites.md and
+docs/themes.md cover scheduling, page folders, content types and themes. This
+page is what a workspace uses and adds.
+
 ## site/site.toml
 
 ```toml
@@ -29,7 +33,7 @@ filters = [{ taxonomy = "tags", term = "New Releases" }]   # chips after the sub
 [mounts]                     # files outside the site, for shortcodes
 "policies/edld.md" = "../../../projects/indevlin/EDLD/docs/PRIVACY.md"
 
-[deploy]
+[deploy]                     # or host = "root@server" to publish on a schedule: vendor/pressroom/docs/usage.md
 target = "user@host:/var/www/example.com/"
 chown = "www-data:www-data"
 options = ["-az", "--delete"]

@@ -15,7 +15,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QLineEdit, QPlainTextEdit,
                                QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from ..docfile import DocFile
+from pressroom.docfile import DocFile
 from ..plugins.catalog.model import KINDS, Categories, Item, items, join, split
 from .records_panel import ListEditor, RecipeDialog, _unique
 from .widgets import ChipEditor, Field, ImagePicker, MarkdownEditor, button, confirm, hbox, label, warn

@@ -16,8 +16,9 @@ import importlib
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib.metadata import entry_points
-from pathlib import Path
 from typing import Callable, Optional
+
+from pressroom.plugin import SitePlugin
 
 from ..identity import PLUGIN_GROUP
 
@@ -47,7 +48,10 @@ class HomeBlock:
     summary: str
 
 
-class Plugin:
+class Plugin(SitePlugin):
+    """The site hooks (template_dir, taxonomies, site_pages, site_ready, site_helpers,
+    site_css, write_assets, shortcodes, default_home) come from the engine."""
+
     id: str = ""
     name: str = ""
     summary: str = ""
@@ -55,47 +59,12 @@ class Plugin:
     requires: tuple[str, ...] = ()
     api: int = API_VERSION
 
-    # -- files --------------------------------------------------------------
-
-    def folder(self) -> Path:
-        return Path(importlib.import_module(type(self).__module__).__file__).resolve().parent
-
-    def template_dir(self) -> Optional[Path]:
-        path = self.folder() / "templates"
-        return path if path.is_dir() else None
-
-    def static_dir(self) -> Optional[Path]:
-        path = self.folder() / "static"
-        return path if path.is_dir() else None
-
     # -- hooks (all optional) -------------------------------------------------
 
     def initialise(self, ws) -> None:
         """Create what a new workspace needs for this plugin."""
 
-    def taxonomies(self, ws=None) -> dict[str, str]:
-        """Extra site taxonomies, singular -> plural."""
-        return {}
-
-    def site_pages(self, ws, site) -> list:
-        """Pages this plugin adds to the site (list of content.Page)."""
-        return []
-
-    def site_ready(self, builder) -> None:
-        """After every page is collected and linked, before rendering."""
-
     def home_blocks(self) -> list[HomeBlock]:
-        return []
-
-    def shortcodes(self) -> dict[str, Callable]:
-        return {}
-
-    def site_helpers(self, builder) -> dict[str, Callable]:
-        """Functions templates can call as ``site.<name>(...)``."""
-        return {}
-
-    def site_css(self, ws, site) -> list[str]:
-        """Stylesheet URLs this plugin adds to every page, after brand.css."""
         return []
 
     def add_cli(self, sub) -> None:

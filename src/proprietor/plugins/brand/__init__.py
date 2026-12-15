@@ -38,17 +38,17 @@ class BrandPlugin(Plugin):
         if brand is None:
             builder.warn("brand/brand.toml not found: the site uses the theme's fallback colours")
             return
-        builder._write("res/brand.css", brand.css())
+        builder.write("res/brand.css", brand.css())
         if brand.faces:
-            builder._write("res/fonts.css", brand.fonts_css())
+            builder.write("res/fonts.css", brand.fonts_css())
             for f in brand.faces:
                 src = brand.folder / "fonts" / f.file
                 if src.is_file():
-                    builder._write(f"fonts/{f.file}", src.read_bytes(), binary=True)
+                    builder.write(f"fonts/{f.file}", src.read_bytes())
                 else:
                     builder.warn(f"font file missing: brand/fonts/{f.file}")
             for lic in (brand.folder / "fonts").glob("LICENSE*"):
-                builder._write(f"fonts/{lic.name}", lic.read_bytes(), binary=True)
+                builder.write(f"fonts/{lic.name}", lic.read_bytes())
 
     def checks(self, ws) -> list[str]:
         brand = load(ws)

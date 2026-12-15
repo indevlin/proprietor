@@ -8,7 +8,7 @@ from PySide6.QtCore import QByteArray, QSize, Qt
 from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
-from .. import glyphs
+from pressroom import glyphs
 
 INK = "#1f2a24"
 MUTED = "#5f6b64"

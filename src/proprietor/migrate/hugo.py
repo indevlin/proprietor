@@ -31,8 +31,8 @@ from typing import Optional
 import yaml
 
 from ..plugins.brand.model import Brand, from_css
-from ..site.config import SITE_FILE, MenuItem, SiteConfig
-from ..site.content import split_front_matter
+from pressroom.config import SITE_FILE, MenuItem, SiteConfig
+from pressroom.content import split_front_matter
 from ..workspace import Profile, Workspace, WORKSPACE_FILE
 
 CONFIG_NAMES = ("hugo.yaml", "hugo.yml", "config.yaml", "config.yml", "hugo.toml", "config.toml")

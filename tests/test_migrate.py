@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from proprietor.migrate.hugo import hugo_to_jinja, migrate
-from proprietor.site.build import Builder
+from pressroom.build import Builder
 from proprietor.workspace import Workspace
 
 

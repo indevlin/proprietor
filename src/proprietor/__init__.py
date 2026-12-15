@@ -3,7 +3,10 @@
 from pathlib import Path
 import sys
 
+from .engine import ensure
 from .identity import NAME, SLUG
+
+ensure()
 
 
 def _read_version() -> str:
