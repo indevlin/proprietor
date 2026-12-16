@@ -1,4 +1,4 @@
-# Building binaries
+# Building it
 
 `scripts/build.sh` (Linux, macOS) and `scripts/build.ps1` (Windows) both
 drive packaging/app.spec, configured by packaging/build_common.py. Each
@@ -26,3 +26,21 @@ install.sh (installs into ~/.local).
 The website engine is the submodule vendor/pressroom; run `git submodule update
 --init` before building. Its templates, themes and icons go into the executable
 under pressroom/.
+
+## Building on a server
+
+The website engine is private, and so is the address in `.gitmodules`, so a hosted runner
+can't follow the submodule. Check the same commit out of the mirror as a second step, with a
+read-only deploy key:
+
+```yaml
+- uses: actions/checkout@v4
+- id: pin
+  run: echo "sha=$(git rev-parse HEAD:vendor/pressroom)" >> "$GITHUB_OUTPUT"
+- uses: actions/checkout@v4
+  with:
+    repository: indevlin/pressroom
+    path: vendor/pressroom
+    ref: ${{ steps.pin.outputs.sha }}
+    ssh-key: ${{ secrets.PRESSROOM_DEPLOY_KEY }}
+```

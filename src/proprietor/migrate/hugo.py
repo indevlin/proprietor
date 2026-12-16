@@ -30,7 +30,7 @@ from typing import Optional
 
 import yaml
 
-from ..plugins.brand.model import Brand, from_css
+from pressroom.plugins.brand.model import from_css
 from pressroom.config import SITE_FILE, MenuItem, SiteConfig
 from pressroom.content import split_front_matter
 from ..workspace import Profile, Workspace, WORKSPACE_FILE
@@ -290,7 +290,7 @@ def migrate(src: Path, dest: Path, name: str, kind: str = "business",
                   f"{moved['products']} product records")
     if moved["software"] or moved["products"]:
         ws.save()
-        from ..plugins.catalog.migrate import migrate as catalog_migrate
+        from pressroom.plugins.catalog.migrate import migrate as catalog_migrate
         report += catalog_migrate(ws)
 
     # -- static ---------------------------------------------------------------------------

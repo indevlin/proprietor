@@ -13,39 +13,23 @@ pointing at a Plugin subclass.
 from __future__ import annotations
 
 import importlib
-from dataclasses import dataclass
 from functools import lru_cache
 from importlib.metadata import entry_points
-from typing import Callable, Optional
+from typing import Optional
 
-from pressroom.plugin import SitePlugin
+from pressroom.api import Panel  # noqa: F401  (plugins import it from here)
+from pressroom.plugin import HomeBlock, SitePlugin, built_in  # noqa: F401
 
 from ..identity import PLUGIN_GROUP
 
 #: Bumped when the Plugin interface changes incompatibly.
-API_VERSION = 1
+API_VERSION = 2
 
-BUILTIN = ("brand", "site", "catalog", "documents")
-
-
-@dataclass
-class Panel:
-    """A page in the window's sidebar."""
-
-    id: str
-    title: str
-    glyph: str
-    factory: Callable  # (workspace, window) -> QWidget
-    order: int = 50
-
-
-@dataclass
-class HomeBlock:
-    """A section of a site's home page, rendered by template ``blocks/<id>.html``."""
-
-    id: str
-    title: str
-    summary: str
+#: Features in the order the Features page lists them. The brand and the catalog are Pressroom's.
+BUILTIN = ("brand", "catalog", "documents", "site")
+FROM_PRESSROOM = ("brand", "catalog")
+#: On for every business.
+ALWAYS = ("brand",)
 
 
 class Plugin(SitePlugin):
@@ -61,19 +45,11 @@ class Plugin(SitePlugin):
 
     # -- hooks (all optional) -------------------------------------------------
 
-    def initialise(self, ws) -> None:
-        """Create what a new workspace needs for this plugin."""
-
-    def home_blocks(self) -> list[HomeBlock]:
-        return []
-
     def add_cli(self, sub) -> None:
         """Add subcommands to the argparse subparsers object."""
 
     def panels(self) -> list[Panel]:
-        return []
-
-    def checks(self, ws) -> list[str]:
+        """Pages for the sidebar; their group is a heading (Sell, Website, Business, or a new one)."""
         return []
 
 
@@ -81,8 +57,7 @@ class Registry:
     def __init__(self) -> None:
         self._plugins: dict[str, Plugin] = {}
         for name in BUILTIN:
-            module = importlib.import_module(f".{name}", __name__)
-            self.add(module.PLUGIN)
+            self.add(built_in(name) if name in FROM_PRESSROOM else importlib.import_module(f".{name}", __name__).PLUGIN)
         try:
             for ep in entry_points(group=PLUGIN_GROUP):
                 try:
@@ -116,7 +91,7 @@ class Registry:
                 visit(dep)
             out.append(plugin)
 
-        for pid in ws.profile.plugins:
+        for pid in (*ALWAYS, *ws.profile.plugins):
             visit(pid)
         return out
 

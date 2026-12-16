@@ -4,7 +4,7 @@ Any folder holding a ``business.toml`` is a workspace. Everything else in
 it sits at a fixed place, so every business looks the same:
 
     business.toml      who it is, how it bills, which features are on
-    brand/             brand.toml, logo/, fonts/ (see plugins/brand)
+    brand/             brand.toml, logo/, fonts/
     records/
       customers/       one file per customer
       catalog/         catalog items (catalog.toml beside it lists the categories)
@@ -26,8 +26,10 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Optional
 
-from .records.money import to_decimal
+from pressroom.config import SITE_FILE, SiteConfig
 from pressroom.tomlw import dumps
+
+from .records.money import to_decimal
 
 WORKSPACE_FILE = "business.toml"
 
@@ -168,7 +170,8 @@ class Workspace:
 
     @property
     def brand_dir(self) -> Path:
-        return self.root / "brand"
+        """site.toml brand can point at another business's, as it can for any site."""
+        return (self.root / Path(self.config().brand or "brand").expanduser()).resolve()
 
     @property
     def records_dir(self) -> Path:
@@ -218,6 +221,26 @@ class Workspace:
         from .plugins import registry
         return registry().for_workspace(self)
 
+    # -- what Pressroom asks of a project ------------------------------------
+
+    @property
+    def has_site(self) -> bool:
+        return self.enabled("site")
+
+    def config(self) -> SiteConfig:
+        path = self.site_dir / SITE_FILE
+        if path.is_file():
+            return SiteConfig.load(path)
+        return SiteConfig(title=self.profile.name, base_url=self.profile.website or "/", path=path)
+
+    def catalog_params(self, data: dict, kind: str) -> dict:
+        from .recipes import page_params
+        return page_params(data) if kind != "software" else {}
+
+    def catalog_extras(self) -> list:
+        from .gui.recipe import RecipeSection
+        return [RecipeSection()] if self.enabled("documents") else []
+
     # -- persistence --------------------------------------------------------
 
     @classmethod
@@ -262,7 +285,7 @@ class Workspace:
         ws = cls(root=root, profile=Profile(name=name, kind=kind, plugins=enabled))
         ws.save()
         if "software" in wants:
-            from .plugins.catalog.model import Categories
+            from pressroom.plugins.catalog.model import Categories
             cats = Categories.load(ws)
             cats.ensure("Software", "software")
             if "catalog" in wants:

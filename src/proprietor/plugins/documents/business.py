@@ -26,7 +26,7 @@ class BusinessView:
         self.templates_dir = "documents/templates" if (ws.root / "documents" / "templates").is_dir() else ""
         self.css = ""
         self.logo = ""
-        from ..brand import load as load_brand
+        from pressroom.plugins.brand import load as load_brand
         brand = load_brand(ws)
         if brand is not None:
             # Palette plus @font-face rules pointing at the brand's own font

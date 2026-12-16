@@ -149,9 +149,10 @@ def write_document(path: Path, data: dict, body: str = "") -> Path:
         _yaml_safe(data), sort_keys=False, default_flow_style=False,
         allow_unicode=True, width=100,
     )
-    if body and not body.startswith("\n"):
-        body = "\n" + body
-    path.write_text(f"---\n{frontmatter}---\n{body}", encoding="utf-8")
+    # A body that was read starts with the newline that ends the fence.
+    if not body.startswith("\n"):
+        body = f"\n\n{body}" if body else "\n"
+    path.write_text(f"---\n{frontmatter}---{body}", encoding="utf-8")
     return path
 
 

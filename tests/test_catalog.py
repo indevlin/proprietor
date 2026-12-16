@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from proprietor.plugins.catalog.migrate import migrate
-from proprietor.plugins.catalog.model import Categories, items
+from pressroom.plugins.catalog.migrate import migrate
+from pressroom.plugins.catalog.model import Categories, items
 from pressroom.build import Builder
 from proprietor.workspace import Workspace
 
@@ -68,7 +68,7 @@ def test_override_kind_and_orders(tmp_path):
     p = ws.records("catalog") / "catalog" / "kit.md"
     p.write_text("---\nformat: 1\nkind: item\ncategory: Catalog\ntype: software\ntitle: Kit\n"
                  "software: {tagline: Code}\n---\n", encoding="utf-8")
-    from proprietor.plugins.catalog import products
+    from proprietor.recipes import products
     assert sorted(x.id for x in products(ws)) == ["idea", "table"]
     out = Builder(ws).build().out
     assert "sw-head" in (out / "catalog" / "kit" / "index.html").read_text()

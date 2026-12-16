@@ -1,4 +1,4 @@
-# Workspace files
+# Files and formats
 
 ## business.toml
 
@@ -17,7 +17,7 @@ website = "https://www.example.com/"
 currency_symbol = "$"
 
 [plugins]
-enabled = ["brand", "site", "catalog", "documents"]
+enabled = ["catalog", "documents", "site"]
 
 [social]                       # used by the business shortcode and footers
 github = "https://github.com/..."
@@ -102,4 +102,8 @@ Markdown files with front matter; `format` and `kind` say what they are.
   category's URL plus its path below `records/catalog/<top-level slug>/`.
   `catalog migrate` moves the older records/software and records/products
   here.
-- `records/customers/<id>.md`, `records/orders/<id>.md` — see records/models.py.
+- `records/customers/<id>.md`: `name`, `email`, `phone`, `address`, `notes`.
+- `records/orders/<id>.md`: `title`, `status`, `opened`, `due`, `customer` (copied in),
+  `materials` and `lines` ([Orders and recipes](orders.md)), `shipping`, `discount`
+  (`amount` or `percent`), `tax` (`rate`, `jurisdiction`), `payments` (`date`, `amount`,
+  `method`, `reference`), and `history`.

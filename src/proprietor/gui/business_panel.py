@@ -5,7 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QDoubleSpinBox, QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
 
-from .widgets import Field, Header, button, hbox, label, scroll
+from pressroom.gui.widgets import Field, Header, button, confirm, hbox, label, scroll
 
 SOCIAL = [("github", "GitHub"), ("discord", "Discord"), ("instagram", "Instagram"), ("facebook", "Facebook"),
           ("etsy", "Etsy"), ("youtube", "YouTube"), ("linkedin", "LinkedIn"), ("mastodon", "Mastodon"),
@@ -20,7 +20,7 @@ class BusinessPanel(QWidget):
         p = ws.profile
         outer = QVBoxLayout(self)
         outer.setContentsMargins(28, 24, 28, 20)
-        outer.addWidget(Header("Business details", "Shown on your website's contact page and on every quote and invoice.",
+        outer.addWidget(Header("Details and billing", "Who you are and how you bill. Quotes, invoices and the website's contact page use them.",
                                button("Save", "save", "primary", on_click=self.save)))
         body = QWidget()
         lay = QVBoxLayout(body)
@@ -71,6 +71,19 @@ class BusinessPanel(QWidget):
         outer.addWidget(scroll(body), 1)
         self.status = label("", "hint")
         outer.addLayout(hbox(self.status, None))
+        self.dirty = False
+        for w in body.findChildren(QLineEdit) + body.findChildren(QPlainTextEdit):
+            w.textChanged.connect(self.mark)
+
+    def mark(self, *_):
+        self.dirty = True
+        self.status.setText("Unsaved changes")
+
+    def leave(self) -> bool:
+        if self.dirty and confirm(self, "Unsaved changes", "Leave without saving your changes?", "Leave"):
+            self.window.refresh("business")
+            return True
+        return not self.dirty
 
     def save(self):
         from decimal import Decimal
@@ -91,5 +104,6 @@ class BusinessPanel(QWidget):
             p.terms = self.terms.text().strip()
             p.payment_note = self.note.text().strip()
         self.ws.save()
+        self.dirty = False
         self.status.setText("Saved")
         QTimer.singleShot(2500, lambda: self.status.setText(""))

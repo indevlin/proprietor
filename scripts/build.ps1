@@ -28,7 +28,7 @@ Write-Host "$name $version - building for Windows with $py"
 if ($Clean) { Remove-Item -Recurse -Force build, dist -ErrorAction SilentlyContinue }
 if ($Deps) { & $py -m pip install -r requirements-dev.txt }
 
-$missing = (& $py -c "import importlib.util as u; print(' '.join(m for m in ['yaml','jinja2','markdown_it','mdit_py_plugins','PIL','weasyprint','PySide6','PyInstaller'] if u.find_spec(m) is None))").Trim()
+$missing = (& $py -c "import importlib.util as u; print(' '.join(m for m in ['yaml','jinja2','markdown_it','mdit_py_plugins','PIL','weasyprint','PySide6','textual','rich','paramiko','PyInstaller'] if u.find_spec(m) is None))").Trim()
 if ($missing) {
     Write-Host "$py is missing: $missing" -ForegroundColor Red
     Write-Host "  $py -m pip install -r requirements-dev.txt   (or rerun with -Deps)" -ForegroundColor Red

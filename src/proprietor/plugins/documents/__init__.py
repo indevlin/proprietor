@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import sys
-from datetime import date
 from pathlib import Path
 
 from .. import Panel, Plugin
@@ -46,7 +44,6 @@ class DocumentsPlugin(Plugin):
     name = "Orders & invoices"
     summary = "Customers and orders, with quotes, invoices and receipts as PDFs in your brand."
     glyph = "receipt"
-    requires = ("brand",)
 
     def initialise(self, ws) -> None:
         for kind in ("customers", "orders"):
@@ -87,8 +84,8 @@ class DocumentsPlugin(Plugin):
         def customers_panel(ws, window):
             from ...gui.records_panel import CustomersPanel
             return CustomersPanel(ws, window)
-        return [Panel("orders", "Orders", "receipt", orders_panel, order=40),
-                Panel("customers", "Customers", "users", customers_panel, order=41)]
+        return [Panel("orders", "Orders", "receipt", orders_panel, "Sell", 10, "Quotes, invoices and receipts"),
+                Panel("customers", "Customers", "users", customers_panel, "Sell", 20, "Who you sell to")]
 
 
 def _find(items, ref, label):
@@ -127,23 +124,10 @@ def _cli_customer(args, ws) -> int:
 
 
 def _cli_order(args, ws) -> int:
-    from ...records.models import Customer, Order, slugify
-    from ..catalog import products
-    customer = _find(customers(ws), args.customer, "customer") if args.customer else Customer()
-    oid = args.id or f"{date.today().year}-{date.today():%m%d}"
-    if args.product:
-        order = Order.from_product(_find(products(ws), args.product, "product"), oid, customer, title=args.title)
-    else:
-        order = Order(id=oid, title=args.title or oid, status="quote", opened=date.today(), customer=customer)
-    if ws.profile.tax_rate is not None:
-        order.tax_rate = ws.profile.tax_rate
-        order.tax_jurisdiction = ws.profile.tax_jurisdiction
-    target = ws.records("orders") / f"{slugify(oid)}.md"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    if target.exists():
-        raise SystemExit(f"{target} already exists")
-    order.save(target)
-    print(target)
+    from ...recipes import products, start_order
+    customer = _find(customers(ws), args.customer, "customer") if args.customer else None
+    product = _find(products(ws), args.product, "product") if args.product else None
+    print(start_order(ws, product, customer, args.title, args.id or "").path)
     return 0
 
 

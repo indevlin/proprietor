@@ -44,7 +44,7 @@ if [ "$DEPS" -eq 1 ]; then "$PY" -m pip install -r requirements-dev.txt; fi
 
 MISSING="$("$PY" - <<'PYEOF'
 import importlib.util
-mods = ["yaml", "jinja2", "markdown_it", "mdit_py_plugins", "PIL", "weasyprint", "PySide6", "PyInstaller"]
+mods = ["yaml", "jinja2", "markdown_it", "mdit_py_plugins", "PIL", "weasyprint", "PySide6", "textual", "rich", "paramiko", "PyInstaller"]
 print(" ".join(m for m in mods if importlib.util.find_spec(m) is None))
 PYEOF
 )"

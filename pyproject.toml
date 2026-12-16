@@ -18,17 +18,21 @@ dependencies = [
     "Pillow>=10.0",
     "weasyprint>=62.0",
     "PySide6-Essentials>=6.10.1",
+    "rich>=13.0",
+    "textual>=0.80",
+    "paramiko>=3.4",
+    "tzdata; sys_platform == 'win32'",
 ]
 
-[project.gui-scripts]
+[project.scripts]
 proprietor = "proprietor.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src", "vendor/pressroom/src"]
 
 [tool.setuptools.package-data]
-"proprietor" = ["plugins/**/templates/**/*", "plugins/**/static/**/*", "plugins/documents/doc_templates/*"]
-"pressroom" = ["assets/**/*", "themes/**/*", "host/*"]
+"proprietor" = ["plugins/documents/doc_templates/*"]
+"pressroom" = ["assets/**/*", "themes/**/*", "host/*", "gui/*.svg", "plugins/**/templates/**/*", "plugins/**/static/**/*"]
 
 [tool.setuptools.dynamic]
 version = { file = "version" }

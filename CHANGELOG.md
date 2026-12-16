@@ -6,6 +6,29 @@ Last updated: 20261215
 
 ## Unreleased
 
+### Changed: the window is laid out by what you do
+- The sidebar has Home, then Sell (Orders, Customers, Catalog), Website, and Business (Details and billing, Brand, Features).
+- Home lists open orders with what is owed and when they're due, and what the website does next.
+- An order's form has its customer, lines, delivery, discount, tax, payments, documents and history, with totals as you type. Before, only the title and state could be changed there.
+- Checks, previews, publishing and PDFs no longer hold the window up.
+
+### Changed: the website, the catalog and the brand are Pressroom's
+- Their code moved to `vendor/pressroom`, and this application shows Pressroom's own panels, settings, commands and help. New ones appear when the submodule moves.
+- The submodule is used even when another Pressroom is installed, and its interface version is checked.
+- The catalog works without a website. Orders no longer need a website or a catalog.
+- `proprietor site` takes every Pressroom command: `schedule`, `queue`, `glyphs`, `cutaway`, `settings` and the rest. `proprietor new` is now `proprietor site new`.
+- Add-ons: `API_VERSION` is 2. `Panel` has a group, and comes from `pressroom.api`.
+
+### Added
+- A terminal interface, `proprietor tui`, for orders, customers, payments and documents, with the website's on a key.
+- Documentation in the window's Help menu, under `?` in the terminal interface, and as `proprietor help`.
+- `proprietor list` shows the businesses this computer knows.
+
+### Fixed
+- A note on an order is kept when its state doesn't change.
+- An order from an item with no recipe has a line at the listed price. It was empty.
+- Saving an order no longer adds a blank line to its file each time.
+
 ### Changed: the website engine is a submodule
 - The site generator, its themes, the icon set and the TOML and front matter helpers moved to Pressroom, at `vendor/pressroom`. Run `git submodule update --init` after pulling.
 - Sites build as before. The generator tag now names Pressroom, and links in feeds are absolute.

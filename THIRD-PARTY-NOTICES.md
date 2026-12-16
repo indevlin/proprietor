@@ -18,3 +18,12 @@ GDK-PixBuf (LGPL), dynamically linked.
 ## Jinja2, MarkupSafe — BSD 3-Clause · PyYAML — MIT · Pillow — MIT-CMU
 
 ## markdown-it-py, mdit-py-plugins — MIT
+
+## Rich, Textual — MIT
+
+## Paramiko — LGPL v2.1
+
+Pure Python. Brings cryptography (Apache 2.0 or BSD), bcrypt and PyNaCl (Apache
+2.0), and cffi (MIT). Put `LGPL-2.1-only.txt` in `licenses/` with the others.
+
+## Pygments — BSD 2-Clause · tzdata — Apache 2.0

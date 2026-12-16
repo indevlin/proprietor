@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from proprietor.plugins.brand.model import contrast, from_css
+from pressroom.plugins.brand.model import contrast, from_css
 from pressroom.build import Builder
 from pressroom.shortcodes import parse_args
 from proprietor.workspace import Workspace
@@ -53,7 +53,7 @@ Body text.
 
 def test_software_pages_and_platforms(tmp_path):
     ws = make(tmp_path)
-    from proprietor.plugins.catalog.model import Categories
+    from pressroom.plugins.catalog.model import Categories
     cats = Categories.load(ws)
     cats.ensure("Software", "software")
     cats.save()

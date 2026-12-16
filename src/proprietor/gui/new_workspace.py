@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFileDialog, QL
                                QVBoxLayout)
 
 from ..workspace import Workspace, WorkspaceError
-from .widgets import Field, button, hbox, label, warn
+from pressroom.gui.widgets import Field, button, hbox, label, warn
 
 
 class NewWorkspaceDialog(QDialog):
@@ -23,7 +23,7 @@ class NewWorkspaceDialog(QDialog):
         lay.addWidget(label("Start a new business", "title"))
 
         self.name = QLineEdit()
-        self.name.setPlaceholderText("e.g. Suburban Woodshop")
+        self.name.setPlaceholderText("e.g. Larkfield Joinery")
         self.name.textChanged.connect(self._suggest_folder)
         lay.addWidget(Field("What is it called?", self.name))
 
@@ -46,7 +46,7 @@ class NewWorkspaceDialog(QDialog):
         for box, on in ((self.f_site, True), (self.f_catalog, True), (self.f_software, False), (self.f_docs, True)):
             box.setChecked(on)
             lay.addWidget(box)
-        lay.addWidget(label("You can change these any time under Features.", "hint"))
+        lay.addWidget(label("You can change these any time under Business > Features.", "hint"))
 
         self.folder = QLineEdit()
         browse = button("Choose…", "folder", on_click=self._browse)
