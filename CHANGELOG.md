@@ -1,10 +1,10 @@
 # Proprietor CHANGELOG
 
-Last updated: 20261215
+Last updated: 20261216
 
 ---
 
-## Unreleased
+## Released in 20261216
 
 ### Changed: the window is laid out by what you do
 - The sidebar has Home, then Sell (Orders, Customers, Catalog), Website, and Business (Details and billing, Brand, Features).
