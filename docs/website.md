@@ -31,6 +31,12 @@ proprietor site settings deploy.target sftp://me@example.com/var/www/site
 
 A command works as it does in Pressroom, with `proprietor site` in place of `pressroom`.
 
+## Pages, categories and tags
+
+**Pages** is a tree of everything on the site. Drag pages and folders to move them, and
+right-click for the rest. **Categories and tags** makes, renames, nests and joins them, and
+files pages under them. `proprietor site help organising` has the details, and the commands.
+
 ## Only a website
 
 A site that has no orders or customers behind it needs nothing from Proprietor: open its

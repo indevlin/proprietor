@@ -24,15 +24,15 @@ Python 3.12+. PDF documents use WeasyPrint, which needs Pango and Cairo
 ## Building
 
 ```sh
-./scripts/build.sh --deps             # Linux, macOS: installs requirements-dev.txt first
-./scripts/build.sh                    # dist/Proprietor-<version>-linux (+ .tar.gz), or -macos.zip
-.\scripts\build.ps1 -Deps             # Windows: dist\Proprietor-<version>-windows.exe
+scripts/build.sh                       # dist/Proprietor-VERSION-linux or -macos, an archive of it, and checksums
+scripts/build.sh --install             # and puts the command in ~/.local/bin
 ```
 
-The build scripts use $PYTHON, else the active virtual environment, else
-python3 on PATH; they create no environment of their own. They check the
-Python packages and native libraries, build with PyInstaller,
-smoke-test the binary and name it.
+`--deps` installs the Python packages it needs, `--check` runs the tests first, and
+`--clean` empties `build/` and `dist/`. On Windows, `scripts\build.ps1` takes `-Deps`,
+`-Check`, `-Clean` and `-Install`.
+
+What else a build needs is in [docs/packaging.md](docs/packaging.md).
 
 ## Documentation
 

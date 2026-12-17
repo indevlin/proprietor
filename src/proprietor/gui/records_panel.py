@@ -12,6 +12,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QComboBox, QDialog, QHeaderView, QLineEdit, QTableWidget, QTableWidgetItem, QVBoxLayout
 
 from pressroom.gui.records import ListEditor, unique
+from pressroom.gui.tree import Row
 from pressroom.gui.widgets import Field, LongText, button, hbox, label, warn
 
 from ..plugins.documents import customers, orders, render
@@ -21,6 +22,8 @@ from ..records.totals import compute
 
 #: What each state is followed by, and what doing it is called.
 NEXT = {'quote': ('accepted', 'They accepted it'), 'accepted': ('building', 'Start the work'), 'building': ('completed', 'It is finished')}
+#: The state's name over the orders in it.
+GROUPS = {'quote': 'Quotes', 'accepted': 'Accepted', 'building': 'In progress', 'completed': 'Completed', 'canceled': 'Canceled'}
 #: The document an order in each state usually needs.
 DOCUMENT = {'quote': 'quote', 'accepted': 'invoice', 'building': 'invoice', 'completed': 'receipt', 'canceled': 'invoice'}
 
@@ -65,8 +68,18 @@ class CustomersPanel(ListEditor):
     def items(self):
         return sorted(customers(self.ws), key=lambda c: c.name.lower())
 
+    def rows(self):
+        made_for = {}
+        for o in orders(self.ws):
+            made_for[o.customer.id or o.customer.name] = made_for.get(o.customer.id or o.customer.name, 0) + 1
+        return [Row(self.key_of(c), c.name or c.id, c.email, str(made_for.get(c.id) or made_for.get(c.name) or ''), 'users', item=c) for c in self.items()]
+
     def title_of(self, c):
         return f'{c.name or c.id}\n{c.email}'
+
+    def menu_for(self, key):
+        more = [('Start an order for them', 'receipt', lambda: self.window.go('orders', f'new:{self.current.id}')), None, ('Delete', 'trash', self.delete)] if key else []
+        return [(self.NEW_LABEL + '…', 'plus', self.new), *more]
 
     def searched(self, c):
         return f'{c.name} {c.email} {c.phone} {c.address} {c.notes}'
@@ -119,25 +132,65 @@ class CustomersPanel(ListEditor):
 
 class OrdersPanel(ListEditor):
     TITLE = 'Orders'
-    SUBTITLE = 'Each sale, from first quote to final receipt.'
+    SUBTITLE = 'Each sale, from first quote to final receipt. Drag one to move it on.'
     NEW_LABEL = 'Start an order'
     EMPTY = 'No orders yet. An order starts as a quote, and its documents are made from here as it moves along.'
 
-    def build_left(self, lay):
-        self.f_show = QComboBox()
-        self.f_show.addItem('Open orders', 'open')
-        self.f_show.addItem('Every order', '')
-        for s in STATUSES:
-            self.f_show.addItem(STATUS_LABELS[s], s)
-        self.f_show.currentIndexChanged.connect(lambda _: self.reload())
-        lay.addWidget(self.f_show)
-
     def items(self):
-        which = self.f_show.currentData()
-        found = [o for o in orders(self.ws) if not which or o.status == which or (which == 'open' and o.status not in ('completed', 'canceled'))]
-        if not found and which == 'open' and orders(self.ws):
-            self.EMPTY = 'No open orders.'
-        return sorted(found, key=lambda o: (o.opened or dt.date.min, o.id), reverse=True)
+        return sorted(orders(self.ws), key=lambda o: (o.opened or dt.date.min, o.id), reverse=True)
+
+    def rows(self):
+        """Orders under their states; the ones that are over, by year."""
+        found, out = self.items(), []
+
+        def add(o, parent: str) -> None:
+            title, _, about = self.title_of(o).partition('\n')
+            out.append(Row(self.key_of(o), title, about, self.due(o), 'receipt', parent, o, dim=o.status == 'canceled', moves=True))
+
+        for status in STATUSES if found else ():
+            these = [o for o in found if o.status == status]
+            over = status in ('completed', 'canceled')
+            out.append(Row(status, GROUPS[status], note=str(len(these) or ''), glyph='folder', folder=True, open=bool(these) and not over, dim=not these))
+            years = sorted({o.opened.year if o.opened else 0 for o in these}, reverse=True)
+            for year in years:
+                parent = status
+                if over and len(years) > 1:
+                    parent = f'{status}/{year}'
+                    count = sum((o.opened.year if o.opened else 0) == year for o in these)
+                    out.append(Row(parent, str(year or 'No date'), note=str(count), glyph='folder', parent=status, folder=True))
+                for o in these:
+                    if (o.opened.year if o.opened else 0) == year:
+                        add(o, parent)
+        return out
+
+    @staticmethod
+    def due(o) -> str:
+        if not o.due or o.status in ('completed', 'canceled'):
+            return ''
+        return f'late since {o.due:%d %b}' if o.due < dt.date.today() else f'due {o.due:%d %b}'
+
+    def state_at(self, key: str) -> str:
+        """The state a row stands for: a state's own row, a year's, or an order's."""
+        return self._items[key].status if key in self._items else key.partition('/')[0]
+
+    def can_drop(self, what: str, where: str) -> bool:
+        return what in self._items and bool(where) and self.state_at(where) != self._items[what].status
+
+    def drop(self, what: str, where: str) -> None:
+        self.change_state(what, self.state_at(where))
+
+    def change_state(self, key: str, status: str) -> None:
+        if self.current is None or self.key_of(self.current) != key:
+            self.show_item(self._items[key])
+        self.f_status.setCurrentIndex(self.f_status.findData(status))
+        self.save()
+
+    def menu_for(self, key: str) -> list:
+        if key not in self._items:
+            return [(self.NEW_LABEL + '…', 'plus', self.new)]
+        now = self._items[key].status
+        moves = [(f'Move to {GROUPS[s]}', 'folder', lambda s=s: self.change_state(key, s)) for s in STATUSES if s != now]
+        return [(self.NEW_LABEL + '…', 'plus', self.new), None, *moves, None, ('Make the PDF', 'printer', self.make_pdf), None, ('Delete', 'trash', self.delete)]
 
     def money(self, value) -> str:
         return value.format(self.ws.profile.currency_symbol)
@@ -147,10 +200,10 @@ class OrdersPanel(ListEditor):
             total = self.money(compute(o).grand_total)
         except Exception:
             total = 'does not add up'
-        return f'{o.title or o.id}\n{STATUS_LABELS.get(o.status, o.status)} · {o.customer.name or "no customer"} · {total}'
+        return f'{o.title or o.id}\n{o.customer.name or "No customer"} · {total}'
 
     def searched(self, o):
-        return f'{self.title_of(o)} {o.id} {o.customer.email}'
+        return f'{self.title_of(o)} {o.id} {o.customer.email} {STATUS_LABELS.get(o.status, o.status)}'
 
     def build_form(self, lay):
         self.f_title, self.f_due = QLineEdit(), QLineEdit()
@@ -234,7 +287,7 @@ class OrdersPanel(ListEditor):
         self.f_discount.setText(tidy(o.discount_amount) if o.discount_amount else '')
         self.f_percent.setText(tidy(o.discount_percent) if o.discount_percent else '')
         self.f_tax.setText(tidy(o.tax_rate * 100) if o.tax_rate is not None else '')
-        self.rows: list[Line] = list(o.lines)
+        self.sold: list[Line] = list(o.lines)
         self.materials = dict(o.materials)
         self._fill_lines()
         self.pays.blockSignals(True)
@@ -252,7 +305,7 @@ class OrdersPanel(ListEditor):
     def _fill_lines(self) -> None:
         self.lines.blockSignals(True)
         self.lines.setRowCount(0)
-        for line in self.rows:
+        for line in self.sold:
             r = self.lines.rowCount()
             self.lines.insertRow(r)
             for c, text in enumerate((line.name, tidy(line.qty), tidy(line.price), '')):
@@ -307,7 +360,7 @@ class OrdersPanel(ListEditor):
         elif chosen.id != o.customer.id or (self._changed_customer(chosen)):
             o.customer = Customer.from_dict(chosen.snapshot())
         o.lines = []
-        for r, line in enumerate(self.rows):
+        for r, line in enumerate(self.sold):
             line = copy.copy(line)
             name, qty, price = (self.lines.item(r, c).text().strip() for c in range(3))
             line.name = name or 'Item'
@@ -341,10 +394,6 @@ class OrdersPanel(ListEditor):
             new.history.append({'at': dt.datetime.now().isoformat(timespec='seconds'), 'from': status, 'to': status, 'note': note})
         new.save()
         self.current = new
-        if status in ('completed', 'canceled') and self.f_show.currentData() == 'open':
-            self.f_show.blockSignals(True)
-            self.f_show.setCurrentIndex(self.f_show.findData(''))
-            self.f_show.blockSignals(False)
 
     def save(self) -> bool:
         done = super().save()
@@ -356,13 +405,13 @@ class OrdersPanel(ListEditor):
 
     def _add_line(self, line: Line) -> None:
         self._keep_cells()
-        self.rows.append(line)
+        self.sold.append(line)
         self._fill_lines()
-        self.lines.setCurrentCell(len(self.rows) - 1, 0)
+        self.lines.setCurrentCell(len(self.sold) - 1, 0)
         self._cell(None)
 
     def _keep_cells(self) -> None:
-        for r, line in enumerate(self.rows):
+        for r, line in enumerate(self.sold):
             line.name = self.lines.item(r, 0).text().strip() or line.name
             for c, key in ((1, 'qty'), (2, 'price')):
                 text = self.lines.item(r, c).text().strip()
@@ -404,15 +453,15 @@ class OrdersPanel(ListEditor):
                 line.costs = [dataclasses.replace(c, material=fresh) if c.material == name else c for c in line.costs]
         self._keep_cells()
         self.materials.update(copy.deepcopy(o.materials))
-        self.rows += o.lines
+        self.sold += o.lines
         self._fill_lines()
         self._cell(None)
 
     def drop_line(self) -> None:
         r = self.lines.currentRow()
-        if 0 <= r < len(self.rows):
+        if 0 <= r < len(self.sold):
             self._keep_cells()
-            del self.rows[r]
+            del self.sold[r]
             self._fill_lines()
             self._cell(None)
 
@@ -422,13 +471,13 @@ class OrdersPanel(ListEditor):
         if self.current is None:
             return
         self._keep_cells()
-        probe = Order(materials=self.materials, lines=self.rows).to_dict()
+        probe = Order(materials=self.materials, lines=self.sold).to_dict()
         from ..records.models import _yaml_safe
 
         dlg = CostsDialog(self, _yaml_safe({k: probe.get(k) for k in ('materials', 'lines')}), 'Materials and time')
         if dlg.exec() and dlg.result is not None:
             o = costed(dlg.result)
-            self.rows, self.materials = o.lines, o.materials
+            self.sold, self.materials = o.lines, o.materials
             self._fill_lines()
             self._cell(None)
 
@@ -483,9 +532,6 @@ class OrdersPanel(ListEditor):
         if action.startswith('new:'):
             self.wanted = action[4:]
             self.new()
-        elif action.startswith('open:'):
-            self.f_show.setCurrentIndex(self.f_show.findData(''))
-            super().do(action)
         else:
             super().do(action)
 

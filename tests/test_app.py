@@ -94,7 +94,7 @@ def test_an_order_starts_from_a_recipe_or_a_price(shop):
 def test_the_sidebar_follows_what_is_on(window, shop):
     assert [(h, [p.id for p in ps]) for h, ps in outline(shop)] == [
         ('', ['home']), ('Sell', ['orders', 'customers', 'catalog']),
-        ('Website', ['pages', 'news', 'glyphs', 'schedule', 'publish', 'settings']), ('Business', ['business', 'brand', 'features']),
+        ('Website', ['pages', 'news', 'labels', 'glyphs', 'schedule', 'publish', 'settings']), ('Business', ['business', 'brand', 'features']),
     ]
     for name in window.panels:
         window.go(name)
@@ -147,6 +147,27 @@ def test_an_untouched_order_is_saved_as_it_was(window, shop):
     panel = window.made['orders']
     panel.show_item(panel.current)
     assert panel.save() and path.read_text() == before
+
+
+def test_orders_are_a_tree_of_states(window, shop):
+    window.go('orders')
+    panel = window.made['orders']
+    assert not panel.tree.nodes
+    made = [start_order(shop, None, None, t) for t in ('One', 'Two', 'Three')]
+    for o, year in zip(made[1:], (2024, 2025)):
+        o.set_status('completed')
+        o.opened = o.opened.replace(year=year, day=1)
+        o.save()
+    panel.reload()
+    one, two = (panel.key_of(o) for o in made[:2])
+    tree = {k: panel.tree.key(n.parent()) for k, n in panel.tree.nodes.items()}
+    assert tree[one] == 'quote' and tree[two] == 'completed/2024' and tree['completed/2025'] == 'completed' and tree['canceled'] == ''
+    assert panel.can_drop(one, 'building') and panel.can_drop(one, two) and not panel.can_drop(one, 'quote') and not panel.can_drop('quote', 'building')
+    panel.drop(one, 'building')
+    assert {o.title: o.status for o in orders(shop)}['One'] == 'building' and panel.current.history[-1]['to'] == 'building'
+    assert panel.tree.key(panel.tree.nodes[one].parent()) == 'building' and panel.tree.row().key == one
+    panel.search.setText('two')
+    assert set(panel.tree.nodes) == {'completed', 'completed/2024', two}
 
 
 def test_agreed_orders_keep_the_customers_details(window, shop):

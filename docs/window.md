@@ -13,7 +13,9 @@ The sidebar has four parts. What a business doesn't use isn't there.
 
 ## Orders
 
-The list shows open orders. The menu over it shows every order, or those in one state.
+Orders are in folders by state: Quotes, Accepted, In progress, Completed and Canceled, with
+the last two by year. Drag an order to another state, or right-click it. Each shows its total
+and when it's due.
 
 An order's form follows the sale: who it's for, what's being sold, what's been paid,
 its documents, and its history. The totals change as you type. The button at the top
@@ -32,7 +34,7 @@ Below each customer's details are their orders. **Start an order** begins one fo
 ## Catalog, Brand, Website
 
 These are the same panels Pressroom has, and their help is under **The website** in
-Help. The catalog's form has one more section here, **Recipe and costs**, for things
+Help: [Folders, categories and tags](website.md#pages-categories-and-tags) are there too. The catalog's form has one more section here, **Recipe and costs**, for things
 made to order. It's never published.
 
 ## Keys

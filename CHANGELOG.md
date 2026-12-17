@@ -4,6 +4,20 @@ Last updated: 20261216
 
 ---
 
+## Unreleased
+
+### Changed: trees in place of lists
+- Orders are in folders by state, with finished ones by year. Dragging an order, or its menu, moves it to another state. This replaces the menu that filtered the list.
+- Pages, News and the catalog are trees of folders, from Pressroom. Pages, folders, items and categories move by dragging, and published addresses redirect.
+- **Categories and tags** is a new panel under Website.
+
+### Changed: building
+- `scripts/build.sh` and `build.ps1` put the executable, an archive and checksums in `dist/`, and take the same options: `--deps`, `--check`, `--clean`, `--no-archive`, `--install` and `--prefix`.
+- Windows builds have an archive and checksums too.
+
+### Fixed
+- In the built application on Linux, programs it starts (ssh, git, the PDF viewer) no longer get its own copies of libraries.
+
 ## Released in 20261216
 
 ### Changed: the window is laid out by what you do

@@ -1,4 +1,4 @@
-"""Shared PyInstaller configuration, imported by the spec and the build scripts.
+"""Shared PyInstaller configuration, imported by the spec.
 
 Qt: only QtCore, QtGui, QtWidgets and QtSvg are used; the rest of PySide6
 is excluded by name. WeasyPrint's native libraries (Pango, Cairo,
@@ -68,18 +68,9 @@ def hidden_imports() -> list[str]:
         "mdit_py_plugins.attrs", "PySide6.QtSvg"]
 
 
-def launcher() -> Path:
-    """A top-level entry script: the package's own __main__ uses relative
-    imports, which a frozen build cannot run as a script."""
-    path = ROOT / "build" / "launch.py"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"from {SLUG}.app import main\n\nmain()\n", encoding="utf-8")
-    return path
-
-
 def analysis_kwargs() -> dict:
     return {
-        "scripts": [str(launcher())],
+        "scripts": [str(ROOT / "packaging" / "entry.py")],
         "pathex": [str(ROOT / "src"), str(ENGINE / "src")],
         "binaries": [],
         "datas": data_files(),

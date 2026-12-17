@@ -1,11 +1,26 @@
 # Building it
 
-`scripts/build.sh` (Linux, macOS) and `scripts/build.ps1` (Windows) both
-drive packaging/app.spec, configured by packaging/build_common.py. Each
-uses `$PYTHON`, else the active virtual environment, else `python3` on PATH,
-checks that it has everything in requirements-dev.txt (`--deps` / `-Deps`
-installs it), builds one executable, runs `--version`
-against it and names the result `Proprietor-<version>-<platform>`.
+`scripts/build.sh` (Linux, macOS) and `scripts/build.ps1` (Windows) build one
+executable, run `--version` against it, and put it in `dist/`:
+
+| | |
+|---|---|
+| `Proprietor-VERSION-linux`, `-windows.exe`, `-macos.app` | the application |
+| `Proprietor-VERSION-PLATFORM.tar.gz` or `.zip` | the same with its licences; on Linux also a menu entry, the icon and `install.sh` |
+| `Proprietor-VERSION-PLATFORM.sha256` | checksums of both |
+
+| Option | |
+|---|---|
+| `--deps`, `-Deps` | installs requirements-dev.txt first |
+| `--check`, `-Check` | runs the tests first |
+| `--clean`, `-Clean` | empties `build/` and `dist/` first |
+| `--no-archive`, `-NoArchive` | the executable alone |
+| `--install`, `-Install` | installs it for you as well: `~/.local/bin` on Linux, `~/Applications` on macOS, `%LOCALAPPDATA%\Programs` on Windows |
+| `--prefix DIR`, `-Prefix DIR` | another folder to install in |
+
+Python is `$PYTHON`, else the active virtual environment, else `python3` on PATH.
+`packaging/about.py` has what is particular to this application, and
+`packaging/build_common.py` what goes in the executable.
 
 Native libraries for WeasyPrint come from the build machine:
 
@@ -19,9 +34,6 @@ Native libraries for WeasyPrint come from the build machine:
 Qt is LGPL v3 and dynamically linked; put its licence texts in licenses/
 before distributing a binary. QtWebEngine and QtPdf are excluded to keep
 builds small.
-
-On Linux the tarball holds the executable, a .desktop file, the icon and
-install.sh (installs into ~/.local).
 
 The website engine is the submodule vendor/pressroom; run `git submodule update
 --init` before building. Its templates, themes and icons go into the executable
