@@ -1,10 +1,10 @@
 # Proprietor CHANGELOG
 
-Last updated: 20261217
+Last updated: 20261218
 
 ---
 
-## Unreleased
+## Released in 20261218
 
 **20261218: Initial Public Release.** Everything below is part of it.
 
@@ -41,6 +41,9 @@ Last updated: 20261217
 
 ### Fixed
 - The Brand panel and the `brand` command were missing when business.toml didn't list `brand`, which is always on.
+
+### Changed: built on
+- pressroom 20261218
 
 ## Released in 20261216
 
