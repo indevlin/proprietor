@@ -122,7 +122,25 @@ def cmd_help(args) -> int:
     return 0 if found else 1
 
 
+def debug(argv: list[str]) -> list[str]:
+    """Takes --debug out of the arguments and, when it was there, starts the log."""
+    from pressroom import debuglog
+
+    from .identity import ENV_PREFIX
+    from .paths import config_dir
+
+    argv, wanted = debuglog.take(argv, ENV_PREFIX)
+    if wanted is not None and not debuglog.active():
+        debuglog.start(wanted, NAME, __version__, config_dir(), argv)
+    return argv
+
+
 def cmd_gui(args) -> int:
+    from pressroom.gui import style
+
+    from .identity import APP_ID, ENV_PREFIX, ORG
+
+    style.start(sys.argv[:1], NAME, APP_ID, ORG, ENV_PREFIX)  # colours first: the window's modules read them as they load
     from .gui.main import run
 
     return run(args.workspace or '')
@@ -140,6 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog=SLUG, description=f'{NAME} {__version__}')
     ap.add_argument('-w', '--workspace', metavar='FOLDER', help="the business's folder")
     ap.add_argument('--version', action='version', version=f'{NAME} {__version__}')
+    ap.add_argument('--debug', action='store_true', help='write everything it does to a log file to send with a bug report, credentials left out; --debug=FILE picks the file')
     sub = ap.add_subparsers(dest='command', required=True, metavar='COMMAND')
 
     def add(name: str, func, text: str, needs_ws: bool = True, **more):
@@ -178,6 +197,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
+    argv = debug(sys.argv[1:] if argv is None else argv)
     args = build_parser().parse_args(argv)
     try:
         code = args.func(args, _workspace(args.workspace)) if getattr(args, 'needs_ws', True) else args.func(args)

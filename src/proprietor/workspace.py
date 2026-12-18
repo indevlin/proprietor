@@ -215,7 +215,8 @@ class Workspace:
         return self.profile.display()
 
     def enabled(self, plugin_id: str) -> bool:
-        return plugin_id in self.profile.plugins
+        from .plugins import ALWAYS
+        return plugin_id in ALWAYS or plugin_id in self.profile.plugins
 
     def plugins(self):
         from .plugins import registry

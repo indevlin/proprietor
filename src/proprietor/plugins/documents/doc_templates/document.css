@@ -16,15 +16,13 @@
  */
 
 :root {
-  /* Unified cross-brand neutrals (Suburban Woodshop / Sylvan Pens).
-     Body stays white — invoices are paper documents; the cream appears
-     as row fill and notice backgrounds. Brand primary + accent are set
-     in branding-suburban.css / branding-sylvan.css. */
-  --color1: #f8f3ec;   /* unified cream — row fill, notice bg */
-  --color2: #1a1612;   /* shared ink — body text */
-  --color3: #cfc5b3;   /* shared tan — borders, odd rows */
-  --color4: #6b5d49;   /* brand primary (default: Suburban walnut) */
-  --accent: #2b432b;   /* sister-brand accent (default: Sylvan forest) */
+  /* What a document has when the brand sets nothing. The body stays white:
+     the cream is for row fill and notice backgrounds. */
+  --color1: #f8f3ec;   /* cream — row fill, notice bg */
+  --color2: #1a1612;   /* ink — body text */
+  --color3: #cfc5b3;   /* tan — borders, odd rows */
+  --color4: #6b5d49;   /* brand primary */
+  --accent: #2b432b;   /* accent */
   --muted:  #7a7168;   /* warm gray derived from the ink, for de-emphasis */
   --font-primary: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: "Courier New", Courier, monospace;
@@ -208,7 +206,7 @@ table.doc-table thead th.amount {
 
 /* Caption row naming a line item inside an internal cost table.
  * It reuses the brand primary rather than --accent: a theme is free to
- * set --accent to a pale colour (Sylvan sets it to cream), which would
+ * set --accent to a pale colour, which would
  * put white caption text on a near-white band. Separation comes from a
  * hairline rule and wider tracking instead of a second hue, so contrast
  * holds whatever the palette. */

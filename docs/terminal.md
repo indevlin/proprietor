@@ -3,6 +3,8 @@
 `proprietor tui`. Orders, customers and the catalog are tabs. The line at the top counts
 the orders in each state and what is still to be paid on accepted ones.
 
+![Orders in the terminal](images/terminal.png)
+
 | Key | |
 |---|---|
 | n | new order or customer |

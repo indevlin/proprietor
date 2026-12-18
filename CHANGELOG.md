@@ -1,8 +1,44 @@
 # Proprietor CHANGELOG
 
-Last updated: 20261216
+Last updated: 20261217
 
 ---
+
+## Unreleased
+
+### Added: light and dark
+- **View → Colours** chooses Light, Dark or the system's setting. `PROPRIETOR_THEME` does the same for one run.
+- Pressroom brings six new themes and the accessibility work on `standard`; see its CHANGELOG.
+
+### Added: a log to send with a problem
+- `--debug` (or `PROPRIETOR_DEBUG=1`) writes everything Proprietor does to a log file, and says where, leaving out passwords, keys, tokens and other secrets. See docs/problems.md.
+
+### Added: disclaimer
+- **Help → About** and the README say Proprietor comes with no warranty and no liability.
+
+### Changed: documentation
+- Every command and option is documented, and a test keeps it so.
+
+### Changed: the window is the default everywhere
+- The binary opens the window with nothing after it, as the source does. With no desktop, as over SSH, it lists the commands.
+
+### Changed: open source
+- Proprietor is under the MIT License.
+- Releases for Linux, Windows and macOS are built on GitHub, with checksums.
+- The documentation has pictures, in the Help window too, and is copied to the wiki.
+- The submodule's address is on GitHub, so anyone can clone it.
+
+### Changed
+- Websites end their footer with **Built with Pressroom**. **Site settings** turns it off.
+
+### Changed: builds
+- A build is kept only after it has run a few commands and opened its window.
+- The macOS build is an application. On Windows a double-click shows no console, and commands in a terminal print as before.
+- On Linux the binary uses the system's own font libraries, so a newer system's font settings work.
+- Files and output are UTF-8 on every system.
+
+### Fixed
+- The Brand panel and the `brand` command were missing when business.toml didn't list `brand`, which is always on.
 
 ## Released in 20261216
 

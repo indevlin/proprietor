@@ -72,6 +72,8 @@ Quotes, invoices, receipts, and a worksheet for yourself with every cost on it. 
 use the brand's colours, fonts and logo, and go in `documents/`, by year. Which parts each
 one shows is in `business.toml`: [Files and formats](workspace.md).
 
+![An invoice](images/invoice.png)
+
 ```sh
 proprietor customer 'Hana Reyes' --email hana@example.com
 proprietor order --product pen-box --customer hana-reyes

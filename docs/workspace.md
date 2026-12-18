@@ -4,11 +4,11 @@
 
 ```toml
 [business]
-name = "Suburban Woodshop"
-legal_name = "Suburban Woodshop LLC"
+name = "Larkfield Joinery"
+legal_name = "Larkfield Joinery LLC"
 kind = "business"              # or "personal"
 email = "support@example.com"
-phone = "(847) 555-0100"
+phone = "(555) 010-0142"
 address = """
 1 Main St
 Town, IL 60000"""
@@ -42,23 +42,23 @@ pay_links = true
 ## brand/brand.toml
 
 ```toml
-name = "Indevlin"
+name = "Larkfield Joinery"
 
 [colors]
-color1 = "#d8d9d8"   # page background
-color2 = "#161e17"   # text
-color3 = "#c9d2ca"   # borders, panels
-color4 = "#066728"   # headings, links
-accent = "#55b389"
-paper = "#e6e6e4"    # inset surfaces
-muted = "#526154"
-ok = "#17673f"
-danger = "#a32626"
-logo-ink = "#078233" # any other name is kept and written as --name
+color1 = "#f6f1e7"   # page background
+color2 = "#2d2a24"   # text
+color3 = "#d9cfbb"   # borders, panels
+color4 = "#8a4b22"   # headings, links
+accent = "#3c6e62"
+paper = "#ece4d3"    # inset surfaces
+muted = "#6b6353"
+ok = "#2f6b4f"
+danger = "#a3392c"
+logo-ink = "#6f3a18" # any other name is kept and written as --name
 
 [colors.dark]        # optional
 enabled = false
-color1 = "#121913"
+color1 = "#1d1a15"
 
 [fonts]
 primary = '"Lexend", system-ui, sans-serif'
@@ -75,8 +75,8 @@ file = "Lexend-400.woff2"
 color-scheme = "dark"
 
 [logo]               # files in brand/logo/, by role
-mark = "indevlin-mark.svg"
-lockup = "indevlin-lockup.svg"
+mark = "larkfield-mark.svg"
+lockup = "larkfield-lockup.svg"
 ```
 
 brand/brand.css is written from this file (Brand page, or `brand css`).

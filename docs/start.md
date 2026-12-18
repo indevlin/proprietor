@@ -2,19 +2,30 @@
 
 ## Installing
 
-A built Proprietor is one file: run it. From the source folder:
+1. Get the archive for your system from the
+   [releases page](https://github.com/indevlin/proprietor/releases) and unpack it.
+2. Open it:
 
-```sh
-git submodule update --init
-python3 -m pip install -r requirements.txt
-python3 run.py
+| | |
+|---|---|
+| Linux | `./install.sh` puts the `proprietor` command in `~/.local/bin` and an entry in the menu. Or run `./proprietor` where it is |
+| Windows | double-click `proprietor.exe`. If SmartScreen stops it, **More info**, then **Run anyway** |
+| macOS | move **Proprietor** to Applications and open it. The first time, macOS refuses: allow it under **System Settings > Privacy & Security**. It's for Apple silicon; on an Intel Mac, [build it](packaging.md) |
+
+The programs aren't signed with a Windows or Apple certificate, which is why those two ask.
+[How to check a download](packaging.md#checking-a-download).
+
+On macOS the command is inside the application. To have it as `proprietor`:
+
+```
+sudo ln -s /Applications/Proprietor.app/Contents/MacOS/Proprietor /usr/local/bin/proprietor
 ```
 
-PDFs are made by WeasyPrint, which needs Pango and Cairo on the computer:
-[Building it](packaging.md) lists the packages. Everything else works without them.
+To run it from the source instead, or build it yourself: [Building it](packaging.md).
 
-Proprietor is tested on Linux. Nothing in it is particular to Linux, but Windows and
-macOS have not been tried yet.
+Proprietor is made and used on Linux. Each release is built, started and given
+a few commands on all three before it's published, but hasn't been used for long on Windows
+or macOS.
 
 ## A first business
 
@@ -38,6 +49,17 @@ Then, in this order:
 
 **Business > Features** has the website, the catalog, and orders and invoices. A
 business can have any of them. Turning one off hides it and deletes nothing.
+
+## Three interfaces
+
+```sh
+proprietor             # the window
+proprietor tui         # full screen in a terminal
+proprietor orders      # commands
+```
+
+They work on the same files, so you can change between them at any time. With no desktop to
+open a window on, as over SSH, `proprietor` lists its commands.
 
 ## More than one business
 

@@ -1,5 +1,7 @@
 # Proprietor
 
+![Orders in their states, with an order's form](images/orders.png)
+
 Orders and invoices, a catalog, a website, and the brand they share. Everything
 about a business is plain files in one folder. The same work can be done in the
 window, in a full-screen terminal interface, or as commands.
@@ -21,4 +23,5 @@ window, in a full-screen terminal interface, or as commands.
 - [Commands](commands.md)
 - [Features and add-ons](plugins.md)
 - [Coming from Hugo](sites.md)
-- [Building it](packaging.md)
+- [Building it, and releases](packaging.md)
+- [Problems, bug reports and the disclaimer](problems.md)

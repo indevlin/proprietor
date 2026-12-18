@@ -1,29 +1,35 @@
 # Third-party notices
 
-Binary builds bundle the following components, each under its own licence.
+Proprietor is under the [MIT License](LICENSE). It uses these, each under its own license,
+and a built binary contains them.
 
-## Qt for Python (PySide6) — LGPL v3
+| Component | License | Used for |
+|---|---|---|
+| [Pressroom](https://github.com/indevlin/pressroom) | MIT | the website, the catalog and the brand |
+| WeasyPrint, pydyf, tinycss2, tinyhtml5, cssselect2, Pyphen | BSD 3-Clause; Pyphen also LGPL 2.1 or MPL 1.1 | PDF documents |
+| Pango, HarfBuzz, GLib and what they need | LGPL 2.1 or later; HarfBuzz MIT | text in PDFs |
+| fontTools, Brotli, Zopfli | MIT; Apache 2.0 | fonts in PDFs |
+| PyYAML | MIT | records |
+| Jinja2, MarkupSafe | BSD 3-Clause | templates |
+| markdown-it-py, mdurl, mdit-py-plugins | MIT | Markdown |
+| Pillow | MIT-CMU | pictures |
+| Rich | MIT | help in the terminal |
+| Pygments | BSD 2-Clause | a dependency of Rich |
+| Textual and its dependencies | MIT | the terminal interface |
+| Paramiko | LGPL 2.1 | SFTP |
+| cryptography, bcrypt, PyNaCl | Apache 2.0 (cryptography also BSD) | a dependency of Paramiko |
+| cffi | MIT | a dependency of WeasyPrint and cryptography |
+| tzdata | Apache 2.0; the data is public domain | time zones |
+| Qt for Python (PySide6, Shiboken) and Qt | LGPL 3 | the window |
+| Python | PSF License | built binaries |
 
-Copyright (C) The Qt Company Ltd. Dynamically linked: PyInstaller bundles
-the Qt libraries as ordinary shared objects loaded at runtime, so they can
-be replaced with another build of the same version. Put the licence texts
-in `licenses/` (`LGPL-3.0-only.txt`, `GPL-3.0-only.txt`) before
-distributing a binary; the build scripts warn when they are missing.
+## Qt, Pango and Paramiko under the LGPL
 
-## WeasyPrint — BSD 3-Clause
+Qt and Qt for Python are used unmodified, under the LGPL 3, and Pango, GLib
+and Paramiko under the LGPL 2.1. The texts are in
+[licenses/](licenses/), which is in every archive beside the binary.
 
-Copyright (c) Simon Sapin and contributors. Binds to Pango, Cairo and
-GDK-PixBuf (LGPL), dynamically linked.
-
-## Jinja2, MarkupSafe — BSD 3-Clause · PyYAML — MIT · Pillow — MIT-CMU
-
-## markdown-it-py, mdit-py-plugins — MIT
-
-## Rich, Textual — MIT
-
-## Paramiko — LGPL v2.1
-
-Pure Python. Brings cryptography (Apache 2.0 or BSD), bcrypt and PyNaCl (Apache
-2.0), and cffi (MIT). Put `LGPL-2.1-only.txt` in `licenses/` with the others.
-
-## Pygments — BSD 2-Clause · tzdata — Apache 2.0
+Anyone may replace those libraries with their own build of them. The whole source of
+Proprietor is public, `packaging/` has the build's instructions, and the libraries are
+installed with pip, so `scripts/build.sh` makes the same binary with whichever version of
+them is installed.

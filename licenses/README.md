@@ -1,5 +1,4 @@
-# Licence texts
+# License texts
 
-Copies of the licences of bundled components travel with every binary.
-Add `LGPL-2.1-only.txt`, `LGPL-3.0-only.txt` and `GPL-3.0-only.txt` (from gnu.org) here before
-distributing a build.
+The licenses that ask for a copy with every binary. They're in each archive that
+`scripts/build.sh` makes. What each is for: [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).

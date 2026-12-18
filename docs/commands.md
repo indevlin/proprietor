@@ -1,7 +1,7 @@
 # Commands
 
-`proprietor -w FOLDER COMMAND`. Without `-w` it's the business whose folder you are in, else
-the last one opened. With no command, the window opens.
+`proprietor -w FOLDER COMMAND`, or `proprietor --workspace FOLDER COMMAND`. Without `-w` it's the business whose folder you are in, else
+the last one opened. With nothing after it, `proprietor` opens the window.
 
 | Command | |
 |---|---|
@@ -17,7 +17,7 @@ the last one opened. With no command, the window opens.
 | `site …` | every website command |
 | `check` | looks for problems in everything |
 | `plugins` | the features, and which are on |
-| `migrate-hugo SOURCE FOLDER --name NAME` | [from a Hugo site](sites.md) |
+| `migrate-hugo SOURCE FOLDER --name NAME [--brand-css FILE]` | [from a Hugo site](sites.md); `--brand-css` names the brand stylesheet when hugo.yaml doesn't mount it |
 | `help [PAGE or WORDS]` | this documentation |
 
 Settings are a list of businesses, in `~/.config/proprietor/settings.toml`

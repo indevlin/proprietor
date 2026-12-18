@@ -19,12 +19,15 @@ SPEC = "packaging/app.spec"
 VERSION_ARGS = ["--version"]
 REQUIRES = ["-r", "requirements-dev.txt"]
 MODULES = ["yaml", "jinja2", "markdown_it", "mdit_py_plugins", "PIL", "weasyprint", "PySide6", "textual", "rich", "paramiko"]
+#: What moves the application's own files, and commands the finished binary has to manage. {tmp} is an empty folder.
+HOME = "PROPRIETOR_CONFIG_DIR"
+TRIES = [["init", "{tmp}/shop", "Larkfield"], ["-w", "{tmp}/shop", "order", "--title", "Box", "--id", "one"], ["-w", "{tmp}/shop", "render", "one"], ["-w", "{tmp}/shop", "site", "build"], ["help", "start"]]
 INCLUDE = ["README.md", "CHANGELOG.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "licenses"]
 
 NATIVE = {
-    "linux": "Arch: sudo pacman -S pango gdk-pixbuf2\n  Debian: sudo apt-get install libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0",
-    "darwin": "brew install pango gdk-pixbuf libffi",
-    "win32": "install MSYS2, then pacman -S mingw-w64-x86_64-pango mingw-w64-x86_64-gdk-pixbuf2, and add C:\\msys64\\mingw64\\bin to PATH",
+    "linux": "Arch: sudo pacman -S pango\n  Debian: sudo apt-get install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0",
+    "darwin": "brew install pango, and DYLD_FALLBACK_LIBRARY_PATH=$(brew --prefix)/lib",
+    "win32": "install MSYS2, then pacman -S mingw-w64-ucrt-x86_64-pango, and add C:\\msys64\\ucrt64\\bin to PATH",
 }
 
 

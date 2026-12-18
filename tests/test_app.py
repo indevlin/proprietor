@@ -282,3 +282,9 @@ def test_the_terminal_interface(shop):
             assert site.ops.site.title == 'Larkfield'
 
     asyncio.run(steps())
+
+
+def test_the_brand_is_on_without_being_listed(shop):
+    shop.profile.plugins = [p for p in shop.profile.plugins if p != 'brand']
+    shop.save()
+    assert Workspace.open(shop.root).enabled('brand') and not Workspace.open(shop.root).enabled('nothing')

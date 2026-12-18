@@ -17,6 +17,7 @@ from pressroom.gui.widgets import button, card, empty, hbox, label, scroll, warn
 
 from .. import __version__
 from ..help import books
+from ..legal import DISCLAIMER
 from ..identity import APP_ID, NAME, ORG, ORG_DOMAIN
 from ..plugins import ALWAYS, registry
 from ..settings import Settings
@@ -199,7 +200,10 @@ class Features(QWidget):
 
 class MainWindow(Shell):
     NAME = NAME
-    ABOUT = f'{NAME} {__version__}\n\nOrders, documents, a catalog and a website for small businesses.\n{ORG}, LLC · {ORG_DOMAIN}'
+    ABOUT = f'Orders, documents, a catalog and a website for small businesses.\n{ORG}, LLC · {ORG_DOMAIN}'
+    VERSION = __version__
+    DISCLAIMER = DISCLAIMER
+    ORG = ORG
 
     def __init__(self):
         self.settings = Settings.load()

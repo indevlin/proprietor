@@ -1,6 +1,6 @@
 # Catalog, brand and website
 
-These come from Pressroom, which is inside Proprietor. Its own help covers them in full:
+These come from [Pressroom](https://github.com/indevlin/pressroom), which is inside Proprietor. Its own help covers them in full:
 **The website** in the Help menu, or `proprietor site help`.
 
 ## The catalog
@@ -18,6 +18,8 @@ so they always match. Pressroom on its own can use the same folder, for a site k
 somewhere else: in that site's `site.toml`, `brand = "../LARKFIELD/brand"`. There's only one
 file, so nothing has to be kept in step.
 
+![The Brand panel](images/brand.png)
+
 ## The website
 
 ```sh
@@ -30,6 +32,9 @@ proprietor site settings deploy.target sftp://me@example.com/var/www/site
 ```
 
 A command works as it does in Pressroom, with `proprietor site` in place of `pressroom`.
+
+The footer ends with **Built with Pressroom**. **Site settings** turns that off, or
+`proprietor site settings credit false`.
 
 ## Pages, categories and tags
 

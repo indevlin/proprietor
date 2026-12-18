@@ -7,9 +7,13 @@ name = "proprietor"
 dynamic = ["version"]
 description = "Small-business management: records, documents, brand and website"
 readme = "README.md"
-license = { text = "Proprietary" }
+license = { text = "MIT" }
 requires-python = ">=3.12"
 authors = [{ name = "Indevlin, LLC" }]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+]
 dependencies = [
     "PyYAML>=6.0",
     "Jinja2>=3.1",
@@ -23,6 +27,10 @@ dependencies = [
     "paramiko>=3.4",
     "tzdata; sys_platform == 'win32'",
 ]
+
+[project.urls]
+Homepage = "https://github.com/indevlin/proprietor"
+Changelog = "https://github.com/indevlin/proprietor/blob/main/CHANGELOG.md"
 
 [project.scripts]
 proprietor = "proprietor.app:main"
