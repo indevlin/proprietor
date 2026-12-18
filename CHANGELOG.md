@@ -6,6 +6,8 @@ Last updated: 20261217
 
 ## Unreleased
 
+**20261218: Initial Public Release.** Everything below is part of it.
+
 ### Added: light and dark
 - **View → Colours** chooses Light, Dark or the system's setting. `PROPRIETOR_THEME` does the same for one run.
 - Pressroom brings six new themes and the accessibility work on `standard`; see its CHANGELOG.
@@ -14,7 +16,7 @@ Last updated: 20261217
 - `--debug` (or `PROPRIETOR_DEBUG=1`) writes everything Proprietor does to a log file, and says where, leaving out passwords, keys, tokens and other secrets. See docs/problems.md.
 
 ### Added: disclaimer
-- **Help → About** and the README say Proprietor comes with no warranty and no liability.
+- **Help → About** and the new DISCLAIMER file say Proprietor comes with no warranty and no liability.
 
 ### Changed: documentation
 - Every command and option is documented, and a test keeps it so.
