@@ -4,7 +4,7 @@ Last updated: 20261221
 
 ---
 
-## Unreleased
+## Released in 20261221
 
 ### Changed: Pressroom is a separate program
 - The website is handed to the `pressroom` program: **Open in Pressroom**, **Preview**, **Check** and **Publish** in the new **Website** panel, the Website menu and the dashboard. Pressroom is found on the PATH, or asked for once and remembered.
