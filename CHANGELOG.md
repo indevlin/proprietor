@@ -4,13 +4,15 @@ Last updated: 20261221
 
 ---
 
-## Unreleased
+## Released in 20261221
 
 ### Changed: workflows
 - `.github/workflows/tests.yml` runs the tests on Linux, Windows and macOS on every push to dev.
 - Release builds only from a tag on a commit main has. A run on a branch, or on a tag main doesn't have, stops before building.
 
-## Released in 20261221
+### Changed: built on
+- indevlin-appkit 20261221
+- indevlin-conduits 20261221
 
 ### Changed: Pressroom is a separate program
 - The website is handed to the `pressroom` program: **Open in Pressroom**, **Preview**, **Check** and **Publish** in the new **Website** panel, the Website menu and the dashboard. Pressroom is found on the PATH, or asked for once and remembered.
