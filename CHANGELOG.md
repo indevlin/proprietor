@@ -4,6 +4,12 @@ Last updated: 20261221
 
 ---
 
+## Unreleased
+
+### Changed: workflows
+- `.github/workflows/tests.yml` runs the tests on Linux, Windows and macOS on every push to dev.
+- Release builds only from a tag on a commit main has. A run on a branch, or on a tag main doesn't have, stops before building.
+
 ## Released in 20261221
 
 ### Changed: Pressroom is a separate program
