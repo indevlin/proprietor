@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import sys
 from decimal import Decimal
 
 import pytest
@@ -39,23 +40,35 @@ lines: [{name: Pen box, costs: [{part: all, material: walnut, qty: 3}], time: [{
 
 
 #: Stands in for Pressroom: writes what it was asked to a file, and a problem when asked to check.
-FAKE = """#!/bin/sh
-echo "$@" >> "$(dirname "$0")/asked"
-case " $* " in *" check "*) echo "! about.md: no description";; esac
-echo "pressroom did $*"
+FAKE = """import sys
+from pathlib import Path
+
+words = sys.argv[1:]
+with open(Path(__file__).parent / 'asked', 'a') as f:
+    f.write(' '.join(words) + chr(10))
+if 'check' in words:
+    print('! about.md: no description')
+print('pressroom did', *words)
 """
 
 
 @pytest.fixture
 def pressroom(tmp_path, monkeypatch):
-    """Where the stand-in writes what it was asked."""
+    """Where the stand-in writes what it was asked. A .cmd on Windows, a shell script elsewhere."""
     monkeypatch.setenv('PROPRIETOR_CONFIG_DIR', str(tmp_path / 'config'))
-    tool = tmp_path / 'bin' / 'pressroom'
-    tool.parent.mkdir()
-    tool.write_text(FAKE)
-    tool.chmod(0o755)
+    folder = tmp_path / 'bin'
+    folder.mkdir()
+    script = folder / 'pressroom.py'
+    script.write_text(FAKE)
+    if sys.platform == 'win32':
+        tool = folder / 'pressroom.cmd'
+        tool.write_text(f'@"{sys.executable}" "{script}" %*\n')
+    else:
+        tool = folder / 'pressroom'
+        tool.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{script}" "$@"\n')
+        tool.chmod(0o755)
     programs.remember(tmp_path / 'config', 'pressroom', str(tool))
-    return tool.parent / 'asked'
+    return folder / 'asked'
 
 
 @pytest.fixture
