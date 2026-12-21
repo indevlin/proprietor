@@ -10,7 +10,7 @@ it sits at a fixed place, so every business looks the same:
       catalog/         catalog items (catalog.toml beside it lists the categories)
       software/        software titles; published to the site
       orders/          one file per sale
-    site/              site.toml, content/, static/, templates/
+    site/              site.toml, content/, static/, templates/: a Pressroom site
     documents/         generated PDFs, by year
     build/             scratch: previews, image cache (not kept)
     dist/              finished output: dist/site is what gets published
@@ -26,8 +26,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Optional
 
-from pressroom.config import SITE_FILE, SiteConfig
-from pressroom.tomlw import dumps
+from indevlin.conduits.common.toml import dumps
+from indevlin.conduits.pressroom.site import SITE_FILE, MenuItem, Owner, SiteConfig
 
 from .records.money import to_decimal
 
@@ -197,10 +197,6 @@ class Workspace:
     def dist_dir(self) -> Path:
         return self.root / "dist"
 
-    def watch_paths(self) -> list[Path]:
-        """What the preview rebuilds for."""
-        return [self.site_dir, self.records_dir, self.brand_dir, self.config_path]
-
     def resolve(self, value: str) -> Path:
         path = Path(value).expanduser()
         return path if path.is_absolute() else self.root / path
@@ -222,7 +218,7 @@ class Workspace:
         from .plugins import registry
         return registry().for_workspace(self)
 
-    # -- what Pressroom asks of a project ------------------------------------
+    # -- the website, which Pressroom builds -----------------------------------
 
     @property
     def has_site(self) -> bool:
@@ -234,9 +230,29 @@ class Workspace:
             return SiteConfig.load(path)
         return SiteConfig(title=self.profile.name, base_url=self.profile.website or "/", path=path)
 
-    def catalog_params(self, data: dict, kind: str) -> dict:
-        from .recipes import page_params
-        return page_params(data) if kind != "software" else {}
+    def start_site(self) -> SiteConfig:
+        """site.toml, made when there is none, and kept in step with this business."""
+        cfg = self.config()
+        if not cfg.path.is_file():
+            cfg.base_url = self.profile.website or "https://example.com/"
+            cfg.menu = [MenuItem("Home", "/"), MenuItem("News", "/news/"), MenuItem("About", "/about/")]
+        return self.sync_site(cfg)
+
+    def sync_site(self, cfg: Optional[SiteConfig] = None) -> SiteConfig:
+        """Puts who the business is, and whether it has a brand and a catalog, into site.toml for Pressroom."""
+        if cfg is None:
+            cfg = self.config()
+            if not cfg.path.is_file():
+                return cfg
+        p = self.profile
+        owner = Owner(name=p.name, legal_name=p.legal_name, email=p.email, phone=p.phone, address=p.address, hours=p.hours, social=dict(p.social))
+        shown = [x for x in ("brand", "catalog") if self.enabled(x)]
+        plugins = [*shown, *(x for x in cfg.plugins if x not in ("brand", "catalog"))]
+        if cfg.owner != owner.to_dict() or cfg.plugins != plugins or not cfg.path.is_file():
+            cfg.owner, cfg.plugins = owner.to_dict(), plugins
+            cfg.path.parent.mkdir(parents=True, exist_ok=True)
+            cfg.save()
+        return cfg
 
     def catalog_extras(self) -> list:
         from .gui.recipe import RecipeSection
@@ -286,7 +302,7 @@ class Workspace:
         ws = cls(root=root, profile=Profile(name=name, kind=kind, plugins=enabled))
         ws.save()
         if "software" in wants:
-            from pressroom.plugins.catalog.model import Categories
+            from indevlin.conduits.proprietor.catalog import Categories
             cats = Categories.load(ws)
             cats.ensure("Software", "software")
             if "catalog" in wants:
@@ -300,4 +316,5 @@ class Workspace:
         header = ("# Workspace settings. Edited by the application; safe to edit by hand.\n"
                   "# Everything else lives at fixed places beside this file.\n\n")
         self.config_path.write_text(header + dumps(self.profile.to_dict()), encoding="utf-8")
+        self.sync_site()
         return self.config_path

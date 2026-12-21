@@ -5,8 +5,8 @@ from __future__ import annotations
 import yaml
 from PySide6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
 
-from pressroom.gui.extras import CatalogExtra
-from pressroom.gui.widgets import button, hbox, label, warn
+from .extras import CatalogExtra
+from .widgets import button, hbox, label, warn
 
 from ..records.models import Order, RecordError
 from ..records.totals import compute

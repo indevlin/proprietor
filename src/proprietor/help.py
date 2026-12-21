@@ -1,11 +1,10 @@
-"""The documentation: this application's, and Pressroom's for everything about the website."""
+"""The documentation. The website's is Pressroom's, in its own Help."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from pressroom import api
-from pressroom.helpdocs import Book
+from indevlin.appkit.helpdocs import Book
 
 from .identity import NAME
 from .paths import bundled
@@ -14,6 +13,4 @@ from .paths import bundled
 def books() -> list[Book]:
     inside = bundled('docs')
     own = inside if inside.is_dir() else Path(__file__).resolve().parent.parent.parent / 'docs'
-    site = api.book()
-    site.title = 'The website'
-    return [Book(own, NAME), site]
+    return [Book(own, NAME)]

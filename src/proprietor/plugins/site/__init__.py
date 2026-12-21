@@ -1,29 +1,24 @@
-"""Website: everything in it is Pressroom's. This makes a first site and checks that one builds."""
+"""Website: a Pressroom site in site/. This starts one and keeps it in step with the business; Pressroom
+builds, previews and publishes it."""
 
 from __future__ import annotations
 
-from .. import Plugin
+from .. import Plugin, Panel
 
 
 class WebsitePlugin(Plugin):
     id = 'site'
     name = 'Website'
-    summary = 'Pages, news and the catalog as a fast static website you can preview and publish.'
+    summary = 'Pages, news and the catalog as a website, which Pressroom builds, previews and publishes.'
     glyph = 'globe'
 
     def initialise(self, ws) -> None:
-        from pressroom.config import SITE_FILE, MenuItem, SiteConfig
-        from pressroom.docfile import DocFile
+        from indevlin.conduits.common.frontmatter import DocFile
 
         site = ws.site_dir
         (site / 'static' / 'images').mkdir(parents=True, exist_ok=True)
         content = site / 'content'
-        if not (site / SITE_FILE).exists():
-            SiteConfig(
-                title=ws.profile.name,
-                base_url=ws.profile.website or 'https://example.com/',
-                menu=[MenuItem('Home', '/'), MenuItem('News', '/news/'), MenuItem('About', '/about/')],
-            ).save(site / SITE_FILE)
+        ws.start_site()
         if not (content / '_index.md').exists():
             DocFile(content / '_index.md', {'title': ws.profile.name}, f'Welcome to {ws.profile.name}.').write()
             DocFile(content / 'about.md', {'title': 'About'}, 'Tell visitors who you are.').write()
@@ -32,12 +27,24 @@ class WebsitePlugin(Plugin):
             (ws.root / '.gitignore').write_text('build/\ndist/\nsecrets/\n', encoding='utf-8')
 
     def checks(self, ws) -> list[str]:
-        from pressroom.build import Builder
+        from ... import handoff
 
+        if not handoff.pressroom():
+            return [handoff.MISSING]
+        lines: list[str] = []
         try:
-            return Builder(ws, preview=True, out=ws.build_dir / 'check').build().warnings
-        except Exception as exc:  # any fault in a page or a template is the answer, not an error
-            return [f'the website cannot be built: {exc}']
+            handoff.run(ws, handoff.commands.check(handoff.site(ws)), lines.append)
+        except OSError as exc:
+            return [f'the website cannot be checked: {exc}']
+        return [x.strip().lstrip('!').strip() for x in lines if x.strip().startswith('!')]
+
+    def panels(self) -> list[Panel]:
+        def factory(ws, window):
+            from ...gui.website import WebsitePanel
+
+            return WebsitePanel(ws, window)
+
+        return [Panel('website', 'Website', 'globe', factory, 'Website', 10, 'Open it in Pressroom, preview it, publish it')]
 
 
 PLUGIN = WebsitePlugin()

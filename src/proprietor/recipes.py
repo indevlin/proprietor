@@ -1,7 +1,7 @@
 """What a catalog item costs to make, and starting an order from one.
 
-A recipe is an item's ``materials`` and ``lines``. The catalog keeps them in the item's file
-without reading them; only this application does.
+A recipe is an item's ``materials`` and ``lines``, kept in the item's file. A website shows the
+materials' names (indevlin-conduits' ``shown_materials``); the rest only this application reads.
 """
 
 from __future__ import annotations
@@ -10,8 +10,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-from pressroom.plugins.catalog import to_number
-from pressroom.plugins.catalog.model import Categories, items
+from indevlin.conduits.proprietor.catalog import Categories, items, to_number
 
 from .records.models import Customer, Line, Order, Product, RecordError, slugify
 
@@ -28,15 +27,6 @@ def products(ws) -> list[Product]:
         except RecordError:
             continue
     return out
-
-
-def page_params(data: dict) -> dict:
-    """What a product's page shows of its recipe: the materials' names."""
-    mats = data.get('materials') or {}
-    names = [(m.get('label') if isinstance(m, dict) else None) or name for name, m in mats.items()] if isinstance(mats, dict) else []
-    if not names and isinstance(data.get('product'), dict):
-        names = list(data['product'].get('materials') or [])
-    return {'product': {'materials': names}}
 
 
 def start_order(ws, product: Optional[Product] = None, customer: Optional[Customer] = None, title: str = '', order_id: str = '') -> Order:

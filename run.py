@@ -4,7 +4,8 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE / "src"), *(str(HERE / "vendor" / kit / "src") for kit in ("indevlin-appkit", "indevlin-conduits"))]
 
 from proprietor.app import main  # noqa: E402
 

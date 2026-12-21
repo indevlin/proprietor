@@ -15,3 +15,13 @@ PLUGIN_GROUP = f"{SLUG}.plugins"
 ENV_PREFIX = SLUG.upper()
 #: Reverse-domain id, used by the desktop entry and macOS bundle.
 APP_ID = ".".join(reversed(ORG_DOMAIN.split("."))) + "." + SLUG
+
+
+def app():
+    """Who this application is, to the window and the debug log."""
+    from indevlin.appkit import App
+
+    from . import __version__
+    from .legal import DISCLAIMER
+
+    return App(NAME, __version__, org=ORG, env=ENV_PREFIX, app_id=APP_ID, about="Orders, documents, a catalog and a website for small businesses.", disclaimer=DISCLAIMER)

@@ -1,12 +1,9 @@
-"""Small-business management: records, documents, brand and website."""
+"""Small-business management: records, documents, the catalog, the brand, and a website Pressroom builds."""
 
 from pathlib import Path
 import sys
 
-from .engine import ensure
 from .identity import NAME, SLUG
-
-ensure()
 
 
 def _read_version() -> str:

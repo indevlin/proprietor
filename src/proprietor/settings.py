@@ -6,8 +6,9 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from indevlin.conduits.common.toml import dumps
+
 from .paths import settings_path
-from pressroom.tomlw import dumps
 
 
 @dataclass

@@ -7,17 +7,11 @@ import argparse
 import sys
 from pathlib import Path
 
-from pressroom import api
-
 from . import __version__
 from .identity import NAME, SLUG
 from .plugins import registry
 from .settings import Settings
 from .workspace import Workspace, WorkspaceError
-
-#: Commands that are Pressroom's own, run on this business.
-PASSED = {'catalog': 'catalog', 'brand': 'brand'}
-
 
 def _workspace(arg: str | None) -> Workspace:
     try:
@@ -70,23 +64,20 @@ def cmd_plugins(_args, ws) -> int:
 
 
 def cmd_site(args) -> int:
-    if args.words[:1] == ['help']:
-        from pressroom.helpdocs import command
+    """Pressroom's commands, on this business's site: pressroom -s FOLDER WORDS."""
+    from . import handoff
 
-        return command(api.book(), args.words[1:], f'{SLUG} site')
+    found = handoff.pressroom()
+    if not found:
+        raise SystemExit(handoff.MISSING)
+    if args.words[:1] == ['help']:
+        from indevlin.appkit import programs
+
+        return programs.run(found, ['help', *args.words[1:]])
     ws = _workspace(args.workspace)
     if not ws.has_site:
         raise SystemExit(f'{ws.display()} has no website: turn it on under Features')
-    words = args.words or ['--help']
-    if words[:1] == ['new'] and len(words) == 2:
-        words = [*words, '--help']
-    return api.command(ws, words, f'{SLUG} site', ws.display())
-
-
-def cmd_passed(args, ws) -> int:
-    if not ws.enabled(args.command) and args.command != 'brand':
-        raise SystemExit(f'{ws.display()} has no {args.command}: turn it on under Features')
-    return api.command(ws, [PASSED[args.command], *args.words], SLUG, ws.display())
+    return handoff.run(ws, handoff.commands.command(handoff.site(ws), args.words or ['--help']))
 
 
 def cmd_migrate(args) -> int:
@@ -100,31 +91,19 @@ def cmd_migrate(args) -> int:
 
 
 def cmd_help(args) -> int:
-    from pressroom.helpdocs import command, show
+    from indevlin.appkit.helpdocs import command
 
     from .help import books
 
-    own, site = books()
+    code = command(books()[0], args.words, SLUG)
     if not args.words:
-        command(own, [], SLUG)
         print(f'\nabout the website:  {SLUG} site help')
-        return 0
-    name = ' '.join(args.words)
-    page = own.page(name) or site.page(name)
-    if page:
-        show(page.text)
-        return 0
-    found = [(b, hit) for b in (own, site) for hit in b.search(name)[:8]]
-    for book, (page, heading, line) in found:
-        print(f'{"site " if book is site else ""}{page.name}: {heading}\n    {line}')
-    if not found:
-        print(f'nothing about {name!r}')
-    return 0 if found else 1
+    return code
 
 
 def debug(argv: list[str]) -> list[str]:
     """Takes --debug out of the arguments and, when it was there, starts the log."""
-    from pressroom import debuglog
+    from indevlin.appkit import debuglog
 
     from .identity import ENV_PREFIX
     from .paths import config_dir
@@ -136,11 +115,9 @@ def debug(argv: list[str]) -> list[str]:
 
 
 def cmd_gui(args) -> int:
-    from pressroom.gui import style
+    from .gui import look
 
-    from .identity import APP_ID, ENV_PREFIX, ORG
-
-    style.start(sys.argv[:1], NAME, APP_ID, ORG, ENV_PREFIX)  # colours first: the window's modules read them as they load
+    look.start(sys.argv[:1])  # colours first: the window's modules read them as they load
     from .gui.main import run
 
     return run(args.workspace or '')
@@ -177,11 +154,7 @@ def build_parser() -> argparse.ArgumentParser:
     for plugin in registry().all():
         if hasattr(plugin, 'add_cli'):
             plugin.add_cli(sub)
-    p = add('catalog', cmd_passed, 'list the catalog, or move older records into it', add_help=False)
-    p.add_argument('words', nargs=argparse.REMAINDER)
-    p = add('brand', cmd_passed, 'show or check the colours and fonts', add_help=False)
-    p.add_argument('words', nargs=argparse.REMAINDER)
-    p = add('site', cmd_site, "every website command: 'site' alone lists them", False, add_help=False)
+    p = add('site', cmd_site, "Pressroom's commands on the website: 'site' alone lists them", False, add_help=False)
     p.add_argument('words', nargs=argparse.REMAINDER)
     add('check', cmd_check, 'look for problems')
     add('plugins', cmd_plugins, 'the features, and which are on')

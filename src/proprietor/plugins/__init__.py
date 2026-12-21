@@ -1,9 +1,8 @@
 """Plugins: every feature beyond the workspace itself.
 
-A plugin brings any of: record kinds, website sections and home-page
-blocks, templates and static files for themes, shortcodes, command-line
-commands, window panels, and checks. A workspace lists the plugins it uses
-in business.toml under [plugins] enabled.
+A plugin brings any of: command-line commands, pages in the window, what a
+new business starts with, and checks. A workspace lists the plugins it uses
+in business.toml under [plugins] enabled. The website itself is Pressroom's.
 
 Built-in plugins live in this package. Others are found through the
 ``<slug>.plugins`` entry point group (see identity.PLUGIN_GROUP), each
@@ -17,25 +16,34 @@ from functools import lru_cache
 from importlib.metadata import entry_points
 from typing import Optional
 
-from pressroom.api import Panel  # noqa: F401  (plugins import it from here)
-from pressroom.plugin import HomeBlock, SitePlugin, built_in  # noqa: F401
+from dataclasses import dataclass
+from typing import Callable
 
 from ..identity import PLUGIN_GROUP
 
-#: Bumped when the Plugin interface changes incompatibly.
-API_VERSION = 2
 
-#: Features in the order the Features page lists them. The brand and the catalog are Pressroom's.
+@dataclass
+class Panel:
+    """A page in the sidebar: under the heading ``group``, ordered by ``order``."""
+
+    id: str
+    title: str
+    glyph: str
+    factory: Callable
+    group: str = ""
+    order: int = 50
+    summary: str = ""
+
+#: Bumped when the Plugin interface changes incompatibly.
+API_VERSION = 3
+
+#: Features in the order the Features page lists them.
 BUILTIN = ("brand", "catalog", "documents", "site")
-FROM_PRESSROOM = ("brand", "catalog")
 #: On for every business.
 ALWAYS = ("brand",)
 
 
-class Plugin(SitePlugin):
-    """The site hooks (template_dir, taxonomies, site_pages, site_ready, site_helpers,
-    site_css, write_assets, shortcodes, default_home) come from the engine."""
-
+class Plugin:
     id: str = ""
     name: str = ""
     summary: str = ""
@@ -52,12 +60,19 @@ class Plugin(SitePlugin):
         """Pages for the sidebar; their group is a heading (Sell, Website, Business, or a new one)."""
         return []
 
+    def initialise(self, ws) -> None:
+        """What a business has when this is turned on: folders, starting files."""
+
+    def checks(self, ws) -> list[str]:
+        """Problems, one line each."""
+        return []
+
 
 class Registry:
     def __init__(self) -> None:
         self._plugins: dict[str, Plugin] = {}
         for name in BUILTIN:
-            self.add(built_in(name) if name in FROM_PRESSROOM else importlib.import_module(f".{name}", __name__).PLUGIN)
+            self.add(importlib.import_module(f".{name}", __name__).PLUGIN)
         try:
             for ep in entry_points(group=PLUGIN_GROUP):
                 try:

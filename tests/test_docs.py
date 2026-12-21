@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from pressroom import debuglog
-from pressroom.admin.cli import parser as site_parser
+from indevlin.appkit import debuglog
+
 from proprietor.cli import build_parser
 from proprietor.gui.recipe import costed
 from proprietor.records.totals import compute
@@ -27,9 +27,7 @@ def test_commands_parse(page):
             if not words:
                 continue
             try:
-                args = build_parser().parse_args(words)
-                if args.command == 'site' and args.words:
-                    site_parser('x', True).parse_args(args.words)
+                build_parser().parse_args(words)
             except SystemExit:
                 pytest.fail(f'{page.name}: {line}')
 

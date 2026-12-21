@@ -1,8 +1,24 @@
 # Proprietor CHANGELOG
 
-Last updated: 20261218
+Last updated: 20261221
 
 ---
+
+## Unreleased
+
+### Changed: Pressroom is a separate program
+- The website is handed to the `pressroom` program: **Open in Pressroom**, **Preview**, **Check** and **Publish** in the new **Website** panel, the Website menu and the dashboard. Pressroom is found on the PATH, or asked for once and remembered.
+- `proprietor site WORDS` runs `pressroom -s BUSINESS WORDS`. `proprietor check` includes what `pressroom check` finds.
+- The business's name, contact details and features are written into `site.toml`, under `[owner]` and `plugins`, whenever they change.
+- Pressroom's own panels for pages, news, settings and the rest are in Pressroom's window now, and its help in its own Help menu.
+
+### Changed: the catalog and the brand are Proprietor's
+- The **Catalog** and **Brand** panels, and `proprietor catalog` and `proprietor brand`, are part of Proprietor. `catalog.toml`, `brand.toml` and each item carry `format = 1`; a file a newer version wrote is never written over.
+
+### Changed: underneath
+- `vendor/pressroom` is gone. The window's shell, icons and terminal parts come from `vendor/indevlin-appkit`, and the file formats from `vendor/indevlin-conduits`.
+- The plugin API is version 3: plugins have `initialise`, `add_cli`, `panels` and `checks`; the website hooks are Pressroom's.
+- Smaller binary: no Paramiko, mdit-py-plugins or Pressroom's themes.
 
 ## Released in 20261218
 

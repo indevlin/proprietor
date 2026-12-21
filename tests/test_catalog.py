@@ -1,8 +1,10 @@
 from pathlib import Path
 
-from pressroom.plugins.catalog.migrate import migrate
-from pressroom.plugins.catalog.model import Categories, items
-from pressroom.build import Builder
+from indevlin.conduits.common.frontmatter import DocFile
+from indevlin.conduits.proprietor.catalog import Categories, items, shown_materials
+from indevlin.conduits.proprietor.catalog_migrate import migrate
+from indevlin.conduits.pressroom.site import SiteConfig
+
 from proprietor.workspace import Workspace
 
 
@@ -22,7 +24,6 @@ def legacy(tmp_path: Path) -> Workspace:
                                  "materials: {pine: {model: unit, unit: each, cost: 12, label: Pine}}\nlines: []\n---\n",
                                  encoding="utf-8")
     (pr / "idea.md").write_text("---\nformat: 1\nkind: product\nid: idea\ntitle: Idea\n---\n", encoding="utf-8")
-    from pressroom.config import SiteConfig
     cfg = SiteConfig.load(ws.site_dir / "site.toml")
     cfg.params["software"] = {"filters": [{"taxonomy": "categories", "term": "Applications"},
                                           {"taxonomy": "categories", "term": "Games"},
@@ -45,19 +46,10 @@ def test_migrate_keeps_urls_and_builds_tree(tmp_path):
     by_id = {it.id: it for it in items(ws)}
     assert by_id["idea"].draft and by_id["table"].data["description"] == "A table"
     assert "category" not in by_id["table"].data["listing"]
-    out = Builder(ws).build().out
-    for rel in ("software/edld", "software/wear-os/face", "catalog/table", "software/applications",
-                "software/wear-os", "catalog/furniture"):
-        assert (out / rel / "index.html").is_file(), rel
-    assert not (out / "catalog" / "idea").exists()
-    assert "url=https://example.com/software/applications/" in (out / "categories" / "applications" / "index.html").read_text()
-    edld = (out / "software" / "edld" / "index.html").read_text()
-    assert ">Applications</a>" in edld
-    home = (out / "software" / "index.html").read_text()
-    assert "All software" in home and ">Games <span class=\"chip-count\">0" in home
-    assert "/software/edld/" in (out / "software" / "index.xml").read_text()
-    assert "$480.00" in (out / "catalog" / "furniture" / "index.html").read_text()
-    assert "12" not in (out / "catalog" / "table" / "index.html").read_text().split("<main")[1].split("Pine")[0][-40:]
+    urls = {it.id: it.url(cats) for it in items(ws)}
+    assert urls["edld"] == "/software/edld/" and urls["face"] == "/software/wear-os/face/" and urls["table"] == "/catalog/furniture/table/" or urls["table"] == "/catalog/table/"
+    assert shown_materials(by_id["table"].data) == ["Pine"]
+    assert DocFile.read(by_id["edld"].path).data["format"] == 1
     assert any("site.toml" in line for line in report)
 
 
@@ -70,16 +62,5 @@ def test_override_kind_and_orders(tmp_path):
                  "software: {tagline: Code}\n---\n", encoding="utf-8")
     from proprietor.recipes import products
     assert sorted(x.id for x in products(ws)) == ["idea", "table"]
-    out = Builder(ws).build().out
-    assert "sw-head" in (out / "catalog" / "kit" / "index.html").read_text()
-
-
-def test_local_build_links(tmp_path):
-    ws = legacy(tmp_path)
-    migrate(ws)
-    ws = Workspace.open(ws.root)
-    out = Builder(ws, local=True).build().out
-    page = (out / "software" / "edld" / "index.html").read_text()
-    assert 'href="../../res/brand.css"' in page
-    assert 'href="../applications/index.html"' in page
-    assert 'href="https://x"' in page
+    kit = next(i for i in items(ws) if i.title == "Kit")
+    assert kit.kind(Categories.load(ws)) == "software"

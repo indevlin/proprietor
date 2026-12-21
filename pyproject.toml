@@ -1,30 +1,27 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "proprietor"
 dynamic = ["version"]
-description = "Small-business management: records, documents, brand and website"
+description = "Small-business management: records, documents, the catalog, the brand and a website"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 authors = [{ name = "Indevlin, LLC" }]
 classifiers = [
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
 ]
 dependencies = [
     "PyYAML>=6.0",
     "Jinja2>=3.1",
     "markdown-it-py>=3.0",
-    "mdit-py-plugins>=0.4",
-    "Pillow>=10.0",
     "weasyprint>=62.0",
     "PySide6-Essentials>=6.10.1",
     "rich>=13.0",
     "textual>=0.80",
-    "paramiko>=3.4",
     "tzdata; sys_platform == 'win32'",
 ]
 
@@ -36,14 +33,15 @@ Changelog = "https://github.com/indevlin/proprietor/blob/main/CHANGELOG.md"
 proprietor = "proprietor.app:main"
 
 [tool.setuptools.packages.find]
-where = ["src", "vendor/pressroom/src"]
+where = ["src", "vendor/indevlin-appkit/src", "vendor/indevlin-conduits/src"]
 
 [tool.setuptools.package-data]
 "proprietor" = ["plugins/documents/doc_templates/*"]
-"pressroom" = ["assets/**/*", "themes/**/*", "host/*", "gui/*.svg", "plugins/**/templates/**/*", "plugins/**/static/**/*"]
+"indevlin.appkit.gui" = ["icons/*.svg"]
 
 [tool.setuptools.dynamic]
 version = { file = "version" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "vendor/indevlin-appkit/src", "vendor/indevlin-conduits/src"]

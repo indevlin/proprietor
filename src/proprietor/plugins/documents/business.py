@@ -26,8 +26,8 @@ class BusinessView:
         self.templates_dir = "documents/templates" if (ws.root / "documents" / "templates").is_dir() else ""
         self.css = ""
         self.logo = ""
-        from pressroom.plugins.brand import load as load_brand
-        brand = load_brand(ws)
+        from indevlin.conduits.proprietor.brand import load as load_brand
+        brand = load_brand(ws.brand_dir)
         if brand is not None:
             # Palette plus @font-face rules pointing at the brand's own font
             # files, so a PDF is set in the brand's type.

@@ -30,9 +30,9 @@ from typing import Optional
 
 import yaml
 
-from pressroom.plugins.brand.model import from_css
-from pressroom.config import SITE_FILE, MenuItem, SiteConfig
-from pressroom.content import split_front_matter
+from indevlin.conduits.common.text import split_front_matter
+from indevlin.conduits.pressroom.site import SITE_FILE, MenuItem, SiteConfig
+from indevlin.conduits.proprietor.brand import from_css
 from ..workspace import Profile, Workspace, WORKSPACE_FILE
 
 CONFIG_NAMES = ("hugo.yaml", "hugo.yml", "config.yaml", "config.yml", "hugo.toml", "config.toml")
@@ -290,7 +290,7 @@ def migrate(src: Path, dest: Path, name: str, kind: str = "business",
                   f"{moved['products']} product records")
     if moved["software"] or moved["products"]:
         ws.save()
-        from pressroom.plugins.catalog.migrate import migrate as catalog_migrate
+        from indevlin.conduits.proprietor.catalog_migrate import migrate as catalog_migrate
         report += catalog_migrate(ws)
 
     # -- static ---------------------------------------------------------------------------

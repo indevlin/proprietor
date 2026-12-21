@@ -8,8 +8,10 @@ cd proprietor
 scripts/build.sh --deps
 ```
 
-Pressroom, the website engine, is the submodule `vendor/pressroom`. In a copy that was
-cloned without it: `git submodule update --init`.
+The shared window parts and the file formats are the submodules `vendor/indevlin-appkit`
+and `vendor/indevlin-conduits`. In a copy that was cloned without them:
+`git submodule update --init`. Pressroom isn't part of the build; the website needs it
+installed.
 
 `python3 run.py` runs it without building: with nothing after it the window, else a
 command. It needs the packages that `--deps` installs, and Python 3.12 or later.

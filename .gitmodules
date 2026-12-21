@@ -1,4 +1,8 @@
-[submodule "vendor/pressroom"]
-	path = vendor/pressroom
-	url = https://github.com/indevlin/pressroom.git
+[submodule "vendor/indevlin-appkit"]
+	path = vendor/indevlin-appkit
+	url = https://github.com/indevlin/indevlin-appkit.git
+	branch = main
+[submodule "vendor/indevlin-conduits"]
+	path = vendor/indevlin-conduits
+	url = https://github.com/indevlin/indevlin-conduits.git
 	branch = main

@@ -1,26 +1,46 @@
 # Catalog, brand and website
 
-These come from [Pressroom](https://github.com/indevlin/pressroom), which is inside Proprietor. Its own help covers them in full:
-**The website** in the Help menu, or `proprietor site help`.
+The catalog and the brand are Proprietor's own. The website is a
+[Pressroom](https://github.com/indevlin/pressroom) site in the business's `site/` folder:
+Pressroom writes, builds, previews and publishes it, and is installed beside Proprietor.
+Its own help covers the website in full: **Help** in Pressroom's window, or `pressroom help`.
 
 ## The catalog
 
 What you make, sell or publish, in categories. Orders are started from it, with a
-website or without one. With one, each item gets a page.
+website or without one. With one, Pressroom gives each item a page.
 
 Costs never reach the website. A page is made only of the fields the website knows, and a
 recipe's materials appear by name alone.
 
+```sh
+proprietor catalog                       # every item, by category
+proprietor catalog migrate --dry-run     # what moving old software and products records would change
+```
+
 ## The brand
 
 `brand/` holds one set of colours, fonts and logos. Documents and the website both read it,
-so they always match. Pressroom on its own can use the same folder, for a site kept
-somewhere else: in that site's `site.toml`, `brand = "../LARKFIELD/brand"`. There's only one
-file, so nothing has to be kept in step.
+so they always match. A site kept somewhere else can use the same folder: in that site's
+`site.toml`, `brand = "../LARKFIELD/brand"`. There's only one file, so nothing has to be
+kept in step.
+
+```sh
+proprietor brand            # the colours and fonts
+proprietor brand check      # colours too close together to read
+proprietor brand css        # brand.css written again from brand.toml
+```
 
 ![The Brand panel](images/brand.png)
 
 ## The website
+
+The **Website** panel, the Website menu and the dashboard open the site in Pressroom,
+preview it and publish it. **Open in Pressroom** starts Pressroom's window on the site, for
+pages, news, settings and themes.
+
+The first time, Proprietor looks for `pressroom` on the PATH. When it isn't there it asks
+where it is, and remembers the answer.
 
 ```sh
 proprietor site                          # every website command
@@ -28,19 +48,14 @@ proprietor site preview
 proprietor site new post 'Open again'
 proprietor site check
 proprietor site publish
-proprietor site settings deploy.target sftp://me@example.com/var/www/site
+proprietor site help publishing
 ```
 
-A command works as it does in Pressroom, with `proprietor site` in place of `pressroom`.
+`proprietor site WORDS` is `pressroom -s BUSINESS WORDS`. Before any of them, the business's
+name, contact details and features go into `site.toml`, under `[owner]` and `plugins`, so
+the site shows what Proprietor knows.
 
-The footer ends with **Built with Pressroom**. **Site settings** turns that off, or
-`proprietor site settings credit false`.
-
-## Pages, categories and tags
-
-**Pages** is a tree of everything on the site. Drag pages and folders to move them, and
-right-click for the rest. **Categories and tags** makes, renames, nests and joins them, and
-files pages under them. `proprietor site help organising` has the details, and the commands.
+`proprietor check` includes what `pressroom check` finds.
 
 ## Only a website
 

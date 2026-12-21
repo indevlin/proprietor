@@ -11,9 +11,9 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QComboBox, QDialog, QHeaderView, QLineEdit, QTableWidget, QTableWidgetItem, QVBoxLayout
 
-from pressroom.gui.records import ListEditor, unique
-from pressroom.gui.tree import Row
-from pressroom.gui.widgets import Field, LongText, button, hbox, label, warn
+from indevlin.appkit.gui.records import ListEditor, unique
+from indevlin.appkit.gui.tree import Row
+from .widgets import Field, LongText, button, hbox, label, warn
 
 from ..plugins.documents import customers, orders, render
 from ..recipes import products, start_order
@@ -98,7 +98,7 @@ class CustomersPanel(ListEditor):
         self.watch(self.f_name, self.f_email, self.f_phone, self.f_address, self.f_notes)
 
     def load_form(self, c):
-        from pressroom.gui.widgets import empty
+        from .widgets import empty
 
         for w, value in ((self.f_name, c.name), (self.f_email, c.email), (self.f_phone, c.phone), (self.f_address, c.address), (self.f_notes, c.notes)):
             w.setText(value)
@@ -440,7 +440,7 @@ class OrdersPanel(ListEditor):
             return
         o = Order.from_product(pick.currentData(), 'x')
         if not o.lines:
-            from pressroom.plugins.catalog import to_number
+            from indevlin.conduits.proprietor.catalog import to_number
 
             price = to_number(pick.currentData().listing.get('price'))
             o.lines = [Line(name=pick.currentData().title, price=Decimal(str(price)) if price else None)]
@@ -511,7 +511,7 @@ class OrdersPanel(ListEditor):
             return
         kind = self.f_doc.currentData()
         ws, order = self.ws, self.current
-        from pressroom.gui import threads
+        from indevlin.appkit.gui import threads
 
         self.status.setText('Making the PDF…')
 

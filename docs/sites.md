@@ -26,7 +26,7 @@ proprietor -w ~/business/NEW site preview
 
 ## Files in a workspace's site
 
-[Pressroom's help](website.md) has `site.toml`, front matter, schedules, templates and
+Pressroom's own help has `site.toml`, front matter, schedules, templates and
 themes. What a business adds:
 
 - `{{< business >}}` in a page prints the details from `business.toml`.

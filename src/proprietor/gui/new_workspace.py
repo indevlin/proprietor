@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFileDialog, QL
                                QVBoxLayout)
 
 from ..workspace import Workspace, WorkspaceError
-from pressroom.gui.widgets import Field, button, hbox, label, warn
+from .widgets import Field, button, hbox, label, warn
 
 
 class NewWorkspaceDialog(QDialog):

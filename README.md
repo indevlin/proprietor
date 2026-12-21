@@ -24,9 +24,9 @@ together. A window, a terminal interface and commands.
 | ![What needs doing](docs/images/home.png) | ![An invoice](docs/images/invoice.png) |
 | ![An item in the catalog](docs/images/catalog.png) | ![The terminal interface](docs/images/terminal.png) |
 
-The website, the catalog and the brand are
-[Pressroom](https://github.com/indevlin/pressroom), which is built in. For a website and
-nothing else, use that by itself.
+The website is a [Pressroom](https://github.com/indevlin/pressroom) site, which Pressroom
+builds, previews and publishes; install it beside Proprietor. For a website and nothing
+else, use Pressroom by itself.
 
 ## Install
 

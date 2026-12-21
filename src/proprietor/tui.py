@@ -1,4 +1,4 @@
-"""The full-screen interface: orders, customers and the catalog. The website has Pressroom's own."""
+"""The full-screen interface: orders, customers and the catalog. The website is Pressroom's own, which w opens."""
 
 from __future__ import annotations
 
@@ -17,9 +17,8 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.widgets import DataTable, Footer, Header, RichLog, Static, TabbedContent, TabPane
 
-from pressroom.admin.ops import Ops
-from pressroom.admin.tui import AdminApp, Ask, HelpScreen, Pick
-from pressroom.plugins.catalog.model import Categories, items
+from indevlin.appkit.tui import CSS, Ask, HelpScreen, Pick
+from indevlin.conduits.proprietor.catalog import Categories, items
 
 from .help import books
 from .identity import NAME
@@ -34,28 +33,11 @@ from .workspace import Workspace, WorkspaceError
 ERRORS = (RecordError, WorkspaceError, OSError, ValueError)
 
 
-class SiteApp(AdminApp):
-    """Pressroom's interface on this business. Quitting comes back here."""
-
-    def __init__(self, ws: Workspace):
-        ops = Ops(ws.display(), ws)
-        ops.hosted = True
-        super().__init__(ops)
-
-    def books(self) -> list:
-        return list(reversed(books()))
-
-
 class ProprietorApp(App):
     TITLE = NAME
-    CSS = """
+    CSS = CSS + """
     #about { padding: 0 1 1 1; height: auto; }
     #detail { height: auto; max-height: 14; padding: 1 1 0 1; border-top: solid $accent 40%; }
-    #dialog { width: 84; height: auto; max-height: 80%; padding: 1 2; border: thick $accent; background: $surface; }
-    Ask, Pick { align: center middle; }
-    Pick OptionList { max-height: 24; }
-    .hint { color: $text-muted; }
-    HelpScreen #contents { width: 38; border-right: solid $accent 40%; }
     """
     BINDINGS = [
         Binding('n', 'new', 'New'),
@@ -326,7 +308,11 @@ class ProprietorApp(App):
         self.call_from_thread(show)
 
     def action_website(self) -> None:
-        if self.ws.has_site:
+        from . import handoff
+
+        if self.ws.has_site and not handoff.pressroom():
+            self.notify(handoff.MISSING, severity='warning', timeout=8)
+        elif self.ws.has_site:
             self.exit('site')
         else:
             self.notify('this business has no website: turn it on with [plugins] enabled in business.toml')
@@ -352,9 +338,15 @@ class ProprietorApp(App):
 
 
 def run(ws: Workspace) -> int:
+    from . import handoff
+
     while True:
         app = ProprietorApp(ws)
         if app.run() != 'site':
             return 0
         ws = app.ws
-        SiteApp(ws).run()
+        try:
+            handoff.run(ws, handoff.commands.terminal(handoff.site(ws)))
+        except FileNotFoundError as exc:
+            print(exc)
+            input('Enter goes back. ')

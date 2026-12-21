@@ -1,7 +1,6 @@
-from pathlib import Path
+from indevlin.conduits.pressroom.site import SiteConfig
 
 from proprietor.migrate.hugo import hugo_to_jinja, migrate
-from pressroom.build import Builder
 from proprietor.workspace import Workspace
 
 
@@ -28,7 +27,7 @@ def test_migrate_minimal_site(tmp_path):
     assert ws.profile.email == "a@b.c" and "catalog" in ws.profile.plugins
     rec = (ws.records("catalog") / "software" / "a.md").read_text()
     assert rec.startswith("---\nformat: 1\nkind: item\ncategory: Software\n") and "platforms: [Linux]" in rec
-    out = Builder(ws).build().out
-    assert (out / "software" / "a" / "index.html").is_file()
-    assert "--color4: #036" in (out / "res" / "brand.css").read_text()
+    assert "--color4: #036" in (ws.brand_dir / "brand.css").read_text()
+    cfg = SiteConfig.load(ws.site_dir / "site.toml")
+    assert cfg.base_url == "https://x.example/" and cfg.owner["email"] == "a@b.c" and "catalog" in cfg.plugins
     assert any("site.toml" in line for line in report)

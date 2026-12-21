@@ -5,7 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QDoubleSpinBox, QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
 
-from pressroom.gui.widgets import Field, Header, button, confirm, hbox, label, scroll
+from .widgets import Field, Header, button, confirm, hbox, label, scroll
 
 SOCIAL = [("github", "GitHub"), ("discord", "Discord"), ("instagram", "Instagram"), ("facebook", "Facebook"),
           ("etsy", "Etsy"), ("youtube", "YouTube"), ("linkedin", "LinkedIn"), ("mastodon", "Mastodon"),

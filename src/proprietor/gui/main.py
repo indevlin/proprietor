@@ -1,4 +1,4 @@
-"""The main window: Pressroom's frame and website panels, with this application's own around them."""
+"""The main window: a sidebar of the business's pages; the website opens in Pressroom."""
 
 from __future__ import annotations
 
@@ -9,35 +9,27 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QCheckBox, QFileDialog, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from pressroom import api
-from pressroom.gui import threads
-from pressroom.gui.shell import Shell
-from pressroom.gui.style import ACCENT, icon, start
-from pressroom.gui.widgets import button, card, empty, hbox, label, scroll, warn
+from indevlin.appkit.gui import style, threads
+from indevlin.appkit.gui.shell import Shell
+from indevlin.appkit.gui.style import icon
 
-from .. import __version__
 from ..help import books
-from ..legal import DISCLAIMER
-from ..identity import APP_ID, NAME, ORG, ORG_DOMAIN
-from ..plugins import ALWAYS, registry
+from ..identity import NAME, ORG, ORG_DOMAIN, app
+from ..plugins import ALWAYS, Panel, registry
 from ..settings import Settings
 from ..workspace import Workspace, WorkspaceError
+from . import website
+from .look import start
+from .widgets import button, card, empty, hbox, label, scroll, warn
 
-#: The sidebar, top to bottom. Pressroom's panels not named here go under Website as it adds them.
+#: The sidebar, top to bottom.
 SELL, WEBSITE, BUSINESS = 'Sell', 'Website', 'Business'
-PLACED = {'catalog': (SELL, 30), 'brand': (BUSINESS, 20)}
 
 
-def outline(ws: Workspace) -> list[tuple[str, list[api.Panel]]]:
+def outline(ws: Workspace) -> list[tuple[str, list[Panel]]]:
     """(heading, panels) for what a business has turned on."""
-    groups: dict[str, list[tuple[int, api.Panel]]] = {'': [], SELL: [], WEBSITE: [], BUSINESS: []}
-    groups[''].append((0, api.Panel('home', 'Home', 'home', Dashboard, summary='What needs doing')))
-    for p in api.panels(ws):
-        if p.id in PLACED:
-            heading, order = PLACED[p.id]
-            groups[heading].append((order, p))
-        elif ws.has_site:
-            groups[WEBSITE].append((p.order, p))
+    groups: dict[str, list[tuple[int, Panel]]] = {'': [], SELL: [], WEBSITE: [], BUSINESS: []}
+    groups[''].append((0, Panel('home', 'Home', 'home', Dashboard, summary='What needs doing')))
     for plugin in ws.plugins():
         for p in plugin.panels() if hasattr(plugin, 'panels') else []:
             groups.setdefault(p.group, []).append((p.order, p))
@@ -51,8 +43,8 @@ def outline(ws: Workspace) -> list[tuple[str, list[api.Panel]]]:
         return factory
 
     groups[BUSINESS] += [
-        (10, api.Panel('business', 'Details and billing', 'briefcase', made('business_panel', 'BusinessPanel'), summary='Name, address, tax and payment')),
-        (90, api.Panel('features', 'Features', 'sliders', Features, summary='Turn the website, catalog and orders on or off')),
+        (10, Panel('business', 'Details and billing', 'briefcase', made('business_panel', 'BusinessPanel'), summary='Name, address, tax and payment')),
+        (90, Panel('features', 'Features', 'sliders', Features, summary='Turn the website, catalog and orders on or off')),
     ]
     return [(heading, [p for _, p in sorted(found, key=lambda x: x[0])]) for heading, found in groups.items() if found]
 
@@ -91,7 +83,7 @@ class Dashboard(QWidget):
         if ws.enabled('catalog'):
             quick.append(('Add to the catalog', 'store', lambda: go('catalog', 'new')))
         if ws.has_site:
-            quick.append(('Write a news post', 'newspaper', lambda: go('news', 'new')))
+            quick.append(('Open the website in Pressroom', 'external-link', lambda: website.open_site(self.window, ws)))
         if quick:
             self.part('Start something').addLayout(hbox(*(button(t, g, on_click=lambda _=False, f=f: f()) for t, g, f in quick), None))
         if ws.enabled('documents'):
@@ -127,21 +119,16 @@ class Dashboard(QWidget):
             lay.addWidget(label('None.', 'hint'))
 
     def website(self, lay) -> None:
-        from pressroom.admin.ops import OpError, Ops
-        from pressroom.schedule import human
-
-        try:
-            ops = Ops(self.ws.root.name, self.ws)
-            states = [i for i in ops.items()]
-            coming = sorted((i for i in states if i.state == 'scheduled'), key=lambda i: i.publish)
-            drafts = sum(i.state == 'draft' for i in states)
-            lines = [ops.site.base_url]
-            lines += [f'Next: {i.title}, {human(i.publish, ops.tz)}' for i in coming[:3]]
-            lines += [f'{drafts} draft(s)'] if drafts else []
-        except (OpError, OSError, ValueError) as exc:
-            lines = [str(exc)]
-        lay.addWidget(label('\n'.join(lines), 'hint', wrap=True))
-        lay.addLayout(hbox(button('Preview', 'eye', on_click=lambda: self.window.preview()), button('Publish…', 'upload', on_click=lambda: self.window.publish()), None))
+        cfg = self.ws.config()
+        lay.addWidget(label(cfg.base_url, 'hint', wrap=True))
+        lay.addLayout(
+            hbox(
+                button('Preview', 'eye', on_click=lambda: website.preview(self.window, self.ws)),
+                button('Publish…', 'upload', on_click=lambda: website.publish(self.window, self.ws)),
+                button('More', 'globe', 'link', on_click=lambda: self.window.go('website')),
+                None,
+            )
+        )
 
     def show_checks(self, found) -> None:
         if isinstance(found, BaseException):
@@ -173,7 +160,7 @@ class Features(QWidget):
             cl = QHBoxLayout(c)
             cl.setContentsMargins(16, 12, 16, 12)
             picture = QLabel()
-            picture.setPixmap(icon(p.glyph, ACCENT, 28).pixmap(28, 28))
+            picture.setPixmap(icon(p.glyph, style.ACCENT, 28).pixmap(28, 28))
             cl.addWidget(picture)
             col = QVBoxLayout()
             col.addWidget(label(p.name, 'section'))
@@ -199,14 +186,11 @@ class Features(QWidget):
 
 
 class MainWindow(Shell):
-    NAME = NAME
-    ABOUT = f'Orders, documents, a catalog and a website for small businesses.\n{ORG}, LLC · {ORG_DOMAIN}'
-    VERSION = __version__
-    DISCLAIMER = DISCLAIMER
-    ORG = ORG
+    APP = app()
 
     def __init__(self):
         self.settings = Settings.load()
+        self.server = None
         super().__init__()
 
     def welcome(self) -> QWidget:
@@ -257,6 +241,38 @@ class MainWindow(Shell):
 
     def has_site(self) -> bool:
         return self.host is not None and self.host.has_site
+
+    def host_menus(self) -> list:
+        ws = self.host
+        if not ws.has_site:
+            return []
+        return [('&Website', [
+            ('Open in Pressroom', 'Ctrl+Shift+P', lambda: website.open_site(self, ws)), ('Preview', 'Ctrl+P', self.preview),
+            ('Publish…', '', lambda: website.publish(self, ws)),
+        ])]
+
+    def preview(self, path: str = '') -> None:
+        """Pressroom's preview of the site."""
+        website.preview(self, self.host)
+
+    def stop_preview(self) -> None:
+        if self.server is not None and self.server.poll() is None:
+            self.server.terminate()
+        self.server = None
+
+    def closing(self) -> None:
+        self.stop_preview()
+
+    def show_folder(self, folder: Path | None = None) -> None:
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+
+        if self.host is not None:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder or self.host.root)))
+
+    def open_host(self, host, panel: str = '') -> None:
+        self.stop_preview()
+        super().open_host(host, panel)
 
     def title(self, ws) -> str:
         return ws.display()
@@ -318,13 +334,13 @@ class MainWindow(Shell):
 
 
 def run(folder: str = '') -> int:
-    app = start(sys.argv[:1], NAME, APP_ID)
-    app.setOrganizationName(ORG)
-    app.setOrganizationDomain(ORG_DOMAIN)
-    app.setWindowIcon(icon('briefcase', ACCENT, 64))
+    qapp = start(sys.argv[:1])
+    qapp.setOrganizationName(ORG)
+    qapp.setOrganizationDomain(ORG_DOMAIN)
+    qapp.setWindowIcon(icon('briefcase', style.ACCENT, 64))
     window = MainWindow()
     last = folder or window.settings.last
     if last and Workspace.is_workspace(Path(last)):
         window.open_folder(Path(last))
     window.show()
-    return app.exec()
+    return qapp.exec()
