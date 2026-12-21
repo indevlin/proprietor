@@ -13,7 +13,7 @@ ORG_DOMAIN = "indevlin.com"
 PLUGIN_GROUP = f"{SLUG}.plugins"
 #: Environment variable prefix (PROPRIETOR_CONFIG_DIR, ...).
 ENV_PREFIX = SLUG.upper()
-#: Reverse-domain id, used by the desktop entry and macOS bundle.
+#: Reverse-domain id, used by the desktop entry.
 APP_ID = ".".join(reversed(ORG_DOMAIN.split("."))) + "." + SLUG
 
 

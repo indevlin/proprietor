@@ -17,11 +17,9 @@ sys.path.insert(0, str(ROOT / "src"))
 KITS = [ROOT / "vendor" / kit / "src" for kit in ("indevlin-appkit", "indevlin-conduits")]
 sys.path[1:1] = [str(k) for k in KITS]
 
-from proprietor.identity import APP_ID, NAME, SLUG  # noqa: E402
+from proprietor.identity import NAME, SLUG  # noqa: E402
 
 APP_NAME = NAME
-BUNDLE_ID = APP_ID
-VERSION = (ROOT / "version").read_text().strip()
 PACKAGE = ROOT / "src" / SLUG
 
 

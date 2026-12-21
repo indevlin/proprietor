@@ -26,7 +26,6 @@ INCLUDE = ["README.md", "CHANGELOG.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "li
 
 NATIVE = {
     "linux": "Arch: sudo pacman -S pango\n  Debian: sudo apt-get install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0",
-    "darwin": "brew install pango, and DYLD_FALLBACK_LIBRARY_PATH=$(brew --prefix)/lib",
     "win32": "install MSYS2, then pacman -S mingw-w64-ucrt-x86_64-pango, and add C:\\msys64\\ucrt64\\bin to PATH",
 }
 

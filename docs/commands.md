@@ -21,5 +21,5 @@ the last one opened. With nothing after it, `proprietor` opens the window.
 | `help [PAGE or WORDS]` | this documentation |
 
 Settings are a list of businesses, in `~/.config/proprietor/settings.toml`
-(`%APPDATA%\Proprietor` on Windows, `~/Library/Application Support/Proprietor` on macOS).
+(`%APPDATA%\Proprietor` on Windows).
 `PROPRIETOR_CONFIG_DIR` moves it.

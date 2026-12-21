@@ -18,7 +18,6 @@ and time, in the logs folder:
 |---|---|
 | Linux | `~/.config/proprietor/logs/` |
 | Windows | `%APPDATA%\Proprietor\logs\` |
-| macOS | `~/Library/Application Support/Proprietor/logs/` |
 
 `PROPRIETOR_DEBUG=1` in the environment does the same as `--debug`, and
 `PROPRIETOR_DEBUG=FILE` the same as `--debug=FILE`. That's useful for the binary

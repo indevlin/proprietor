@@ -10,22 +10,14 @@
 |---|---|
 | Linux | `./install.sh` puts the `proprietor` command in `~/.local/bin` and an entry in the menu. Or run `./proprietor` where it is |
 | Windows | double-click `proprietor.exe`. If SmartScreen stops it, **More info**, then **Run anyway** |
-| macOS | move **Proprietor** to Applications and open it. The first time, macOS refuses: allow it under **System Settings > Privacy & Security**. It's for Apple silicon; on an Intel Mac, [build it](packaging.md) |
 
-The programs aren't signed with a Windows or Apple certificate, which is why those two ask.
+The programs aren't signed with a Windows certificate, which is why Windows asks.
 [How to check a download](packaging.md#checking-a-download).
-
-On macOS the command is inside the application. To have it as `proprietor`:
-
-```
-sudo ln -s /Applications/Proprietor.app/Contents/MacOS/Proprietor /usr/local/bin/proprietor
-```
 
 To run it from the source instead, or build it yourself: [Building it](packaging.md).
 
 Proprietor is made and used on Linux. Each release is built, started and given
-a few commands on all three before it's published, but hasn't been used for long on Windows
-or macOS.
+a few commands on both before it's published, but hasn't been used for long on Windows.
 
 ## A first business
 
